@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { DaySummary, SummaryTopItem } from "../types";
-import { sourceColor, sourceHeatLabel, sourceIcon, sourceIconMask, sourceIconPath, sourceMeta } from "../utils/sources";
-import { BILIBILI_ICONS, MASKED_ICONS, PLATFORM_MARKS, THEME_ICONS } from "../utils/platformMarks";
+import { sourceColor, sourceHeatLabel, sourceMeta } from "../utils/sources";
+import PlatformIcon from "./PlatformIcon.vue";
 import { formatDate, formatNumber } from "../utils/format";
 import { useAppStore } from "../stores/app";
 import { Share } from "@vicons/carbon";
@@ -29,8 +29,6 @@ interface Card {
   top: SummaryTopItem[];
   kind: CardKind;
 }
-
-const failedIcons = ref<Set<string>>(new Set())
 
 async function shareCard(event: MouseEvent, card: Card) {
   const article = (event.currentTarget as HTMLElement | null)?.closest("article");
@@ -97,11 +95,6 @@ const cards = computed<Card[]>(() => {
       kind: p === "bilibili" || p === "bilibili-ranking" ? "video" : RICH_PLATFORMS.has(p) ? "rich" : "list",
     }));
 });
-
-function maskStyle(id: string) {
-  const url = `url(${sourceIconMask(id)})`;
-  return { maskImage: url, WebkitMaskImage: url };
-}
 
 function proxyImage(url: string): string {
   if (!url) return "";
@@ -196,71 +189,7 @@ function secondLine(id: string, item: SummaryTopItem): string {
       class="mb-4 break-inside-avoid rounded-2xl border border-en-border bg-en-surface p-4 shadow-en-card"
     >
       <header class="flex items-center gap-2">
-        <!-- B 站：站点当前 favicon + 圆角底（浅色淡蓝 / 深色半透明） -->
-        <span
-          v-if="BILIBILI_ICONS.has(card.id)"
-          class="flex size-5 shrink-0 items-center justify-center rounded-md bg-[#00a1d6]/10 ring-1 ring-black/5 dark:bg-white/10 dark:ring-white/10"
-        >
-          <img
-            :src="sourceIcon(card.id)"
-            :alt="card.label"
-            width="16"
-            height="16"
-            loading="lazy"
-            class="size-4 object-contain"
-          />
-        </span>
-        <!-- 单色 SVG 主体（GitHub / Stack Overflow），颜色跟随主题 -->
-        <svg
-          v-else-if="PLATFORM_MARKS[card.id]"
-          :viewBox="PLATFORM_MARKS[card.id].viewBox"
-          fill="currentColor"
-          aria-hidden="true"
-          class="size-5 shrink-0 text-gray-800 dark:text-gray-100"
-        >
-          <path :d="PLATFORM_MARKS[card.id].path" />
-        </svg>
-        <!-- 深浅两套图（澎湃 / PNAS） -->
-        <span
-          v-else-if="THEME_ICONS[card.id]"
-          class="shrink-0"
-          :class="THEME_ICONS[card.id].size"
-        >
-          <img
-            :src="sourceIconPath(THEME_ICONS[card.id].light)"
-            :alt="card.label"
-            loading="lazy"
-            class="size-full rounded-[5px] object-contain dark:hidden"
-          />
-          <img
-            :src="sourceIconPath(THEME_ICONS[card.id].dark)"
-            :alt="card.label"
-            loading="lazy"
-            class="hidden size-full rounded-[5px] object-contain dark:block"
-          />
-        </span>
-        <!-- PNG alpha 遮罩主体（PTT），颜色跟随主题 -->
-        <span
-          v-else-if="MASKED_ICONS.has(card.id)"
-          class="inline-block size-5 shrink-0 bg-gray-800 dark:bg-gray-100 [mask-size:contain] [mask-repeat:no-repeat] [mask-position:center] [-webkit-mask-size:contain] [-webkit-mask-repeat:no-repeat] [-webkit-mask-position:center]"
-          :style="maskStyle(card.id)"
-          aria-hidden="true"
-        ></span>
-        <img
-          v-else-if="!failedIcons.has(card.id)"
-          :src="sourceIcon(card.id)"
-          :alt="card.label"
-          width="20"
-          height="20"
-          loading="lazy"
-          class="size-5 shrink-0 rounded-[5px] object-contain"
-          @error="failedIcons.add(card.id)"
-        />
-        <span
-          v-else
-          class="w-2 h-2 rounded-full shrink-0"
-          :style="{ backgroundColor: card.color }"
-        ></span>
+        <PlatformIcon :platform="card.id" />
         <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
           {{ card.label }}
         </h3>

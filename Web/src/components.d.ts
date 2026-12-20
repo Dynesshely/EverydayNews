@@ -37,6 +37,7 @@ declare module 'vue' {
     NTabs: typeof import('naive-ui')['NTabs']
     NTag: typeof import('naive-ui')['NTag']
     OverviewGrid: typeof import('./components/OverviewGrid.vue')['default']
+    PlatformIcon: typeof import('./components/PlatformIcon.vue')['default']
     PlatformTabs: typeof import('./components/PlatformTabs.vue')['default']
     SearchPanel: typeof import('./components/SearchPanel.vue')['default']
     SearchResultItem: typeof import('./components/SearchResultItem.vue')['default']
