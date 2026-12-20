@@ -97,7 +97,8 @@ function isDisabled(ts: number) {
         clearable
         filterable
         size="small"
-        class="w-32 shrink-0"
+        class="shrink-0"
+        :style="{ width: '8rem' }"
         aria-label="选择平台"
         @update:value="onPlatform"
       />
@@ -109,7 +110,8 @@ function isDisabled(ts: number) {
         :is-date-disabled="isDisabled"
         :input-props="{ 'aria-label': '选择日期' }"
         clearable
-        class="w-32 shrink-0"
+        class="shrink-0"
+        :style="{ width: '8.5rem' }"
         @update:value="onDate"
       />
 

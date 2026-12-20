@@ -62,7 +62,7 @@ function onPlatform(value: string | null) {
       clearable
       filterable
       size="medium"
-      class="w-44"
+      :style="{ width: '11rem' }"
       aria-label="选择平台"
       @update:value="onPlatform"
     />
