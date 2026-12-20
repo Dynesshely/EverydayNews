@@ -80,11 +80,11 @@ onBeforeUnmount(() => {
           <img
             :src="store.objectUrl"
             alt="分享海报预览"
-            class="max-h-[58vh] w-auto max-w-full rounded-lg shadow"
+            class="h-auto w-full rounded-lg shadow"
           />
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 p-3 dark:border-white/10">
-          <span class="text-xs text-gray-400 dark:text-gray-500">长按图片，或下载后分享</span>
+          <span class="text-xs text-gray-400 dark:text-gray-500">长按或下载后分享；整页海报较长，可在预览区上下滚动</span>
           <div class="flex items-center gap-2">
             <button
               type="button"
