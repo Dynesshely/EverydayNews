@@ -5,6 +5,7 @@ import type { SearchEntry } from '../types'
 import SearchResultItem from './SearchResultItem.vue'
 import { Search } from '@vicons/carbon'
 import Fuse from 'fuse.js'
+import { searchChunkKey } from '../utils/sources'
 
 const store = useAppStore()
 const searchQuery = ref('')
@@ -29,26 +30,16 @@ async function getFuse(chunkKey: string): Promise<Fuse<SearchEntry>> {
 
 function getChunkKeys(): string[] {
   // Generate chunk keys for the current platform filter
+  if (!store.index) return []
   const platform = store.currentPlatform
-  const platforms = platform === 'all' ? ['baidu', 'weibo', 'bilibili'] : [platform]
-  const keys: string[] = []
-
-  // Always search all years (chunks are small for Baidu/Weibo, monthly for Bilibili)
-  for (const plat of platforms) {
-    if (store.index) {
-      const dates = Object.keys(store.index.days)
-      const yearMonths = new Set<string>()
-      for (const d of dates) {
-        const chunk = plat === 'bilibili' ? d.slice(0, 6) : d.slice(0, 4)
-        yearMonths.add(chunk)
-      }
-      for (const y of yearMonths) {
-        keys.push(`${plat}/${y}`)
-      }
+  const keys = new Set<string>()
+  for (const [date, dayPlatforms] of Object.entries(store.index.days)) {
+    for (const plat of Object.keys(dayPlatforms)) {
+      if (platform !== 'all' && plat !== platform) continue
+      keys.add(searchChunkKey(plat, date))
     }
   }
-
-  return keys
+  return [...keys]
 }
 
 async function doSearch() {

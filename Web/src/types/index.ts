@@ -5,11 +5,7 @@ export interface IndexData {
   meta: MetaInfo
 }
 
-export interface DayIndex {
-  baidu?: number[]
-  weibo?: number[]
-  bilibili?: number[]
-}
+export type DayIndex = Record<string, number[]>
 
 export interface MetaInfo {
   dateRange: [string, string]
@@ -31,7 +27,7 @@ export interface Snapshot {
   items: NewsItem[]
 }
 
-export type Platform = 'baidu' | 'weibo' | 'bilibili'
+export type Platform = string
 
 // === Unified News Items (discriminated union) ===
 
@@ -80,7 +76,16 @@ export interface BilibiliNewsItem {
   comments: number
 }
 
-export type NewsItem = BaiduNewsItem | WeiboNewsItem | BilibiliNewsItem
+export interface GenericNewsItem {
+  platform: string
+  rank: number
+  title: string
+  url: string
+  heat?: number
+  [key: string]: unknown
+}
+
+export type NewsItem = BaiduNewsItem | WeiboNewsItem | BilibiliNewsItem | GenericNewsItem
 
 // === Search ===
 

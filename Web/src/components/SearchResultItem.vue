@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { SearchEntry } from '../types'
 import { formatDate, platformLabel } from '../utils/format'
+import { sourceColor } from '../utils/sources'
 
 defineProps<{ entry: SearchEntry }>()
 
@@ -9,12 +10,7 @@ const emit = defineEmits<{
 }>()
 
 function getPlatformColor(platform: string) {
-  const map: Record<string, string> = {
-    baidu: '#ef4444',
-    weibo: '#f97316',
-    bilibili: '#3b82f6',
-  }
-  return map[platform] || '#6b7280'
+  return sourceColor(platform)
 }
 
 function getPlatformTagColor(platform: string) {

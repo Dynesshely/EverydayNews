@@ -4,6 +4,7 @@ import type {
 } from '../types'
 import { loadIndex, loadDay, loadMeta } from '../api/loader'
 import { darkTheme } from 'naive-ui'
+import { allPlatformIds } from '../utils/sources'
 import type { GlobalTheme } from 'naive-ui'
 
 const THEME_KEY = 'everydaynews-theme'
@@ -73,7 +74,7 @@ export const useAppStore = defineStore('app', {
 
     async loadAllPlatforms(date: string) {
       this.dataLoading = true
-      const platforms: Platform[] = ['baidu', 'weibo', 'bilibili']
+      const platforms: Platform[] = allPlatformIds()
       const results = await Promise.allSettled(
         platforms.map(p => loadDay(date, p))
       )

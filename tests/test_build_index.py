@@ -109,3 +109,29 @@ def test_real_baidu_csv_not_shifted(bi):
         assert stats["direction"] != "prev", (path.name, stats)
         kept = sum(1 for item in items if item["url"])
         assert kept >= len(items) - 2, (path.name, kept, len(items))
+
+def test_generic_normalize_and_detect(bi, tmp_path):
+    import csv as csv_module
+    import json
+
+    csv_path = tmp_path / "zhihu.1016.csv"
+    with open(csv_path, "w", encoding="utf-8", newline="") as fh:
+        writer = csv_module.writer(fh)
+        writer.writerow(["rank", "title", "url", "heat", "extra"])
+        writer.writerow(
+            [1, "知乎测试问题", "https://www.zhihu.com/question/1", 25880000, json.dumps({"answers": 12})]
+        )
+    rows = bi.parse_csv(csv_path)
+    platform, version = bi.detect_platform_and_version(list(rows[0].keys()), csv_path.name)
+    assert (platform, version) == ("zhihu", "v1")
+    items = bi.normalize_items(rows, platform, version)
+    assert items[0]["title"] == "知乎测试问题"
+    assert items[0]["heat"] == 25880000
+    assert items[0]["answers"] == 12
+
+
+def test_search_chunk_key(bi):
+    assert bi.get_search_chunk_key("baidu", "20261220") == "baidu/2026"
+    assert bi.get_search_chunk_key("weibo", "20261220") == "weibo/2026"
+    assert bi.get_search_chunk_key("bilibili", "20261220") == "bilibili/202612"
+    assert bi.get_search_chunk_key("hackernews", "20261220") == "hackernews/202612"

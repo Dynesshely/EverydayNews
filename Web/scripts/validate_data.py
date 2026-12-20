@@ -28,6 +28,8 @@ WEB_ROOT = Path(__file__).resolve().parent.parent
 BUILD_INDEX = WEB_ROOT / "scripts" / "build-index.py"
 
 PLATFORMS = ("baidu", "weibo", "bilibili")
+SOURCES_PATH = WEB_ROOT.parent / "sources.json"
+SOURCES = json.loads(SOURCES_PATH.read_text(encoding="utf-8")) if SOURCES_PATH.exists() else {}
 
 # 单个快照的条数下限（一次抓取的条数）
 MIN_ROWS = {"baidu": 20, "weibo": 20, "bilibili": 100}
@@ -54,6 +56,9 @@ def load_build_index():
 
 
 def platform_of(filename: str):
+    stem = filename.split(".")[0]
+    if stem in SOURCES:
+        return stem
     for keyword, platform in _PLATFORM_KEYWORDS:
         if keyword in filename:
             return platform
@@ -66,8 +71,9 @@ def check_items(bi, platform: str, items, source: str, check_links: bool = True)
     warnings = []
     prefix = f"{source} [{platform}]"
 
-    if len(items) < MIN_ROWS[platform]:
-        errors.append(f"{prefix} 条数 {len(items)} < 下限 {MIN_ROWS[platform]}")
+    min_rows = MIN_ROWS.get(platform) or SOURCES.get(platform, {}).get("minRows", 5)
+    if len(items) < min_rows:
+        errors.append(f"{prefix} 条数 {len(items)} < 下限 {min_rows}")
 
     empty_titles = [i for i, item in enumerate(items) if not (item.get("title") or "").strip()]
     if empty_titles:
@@ -77,8 +83,9 @@ def check_items(bi, platform: str, items, source: str, check_links: bool = True)
     filled = sum(1 for u in urls if u)
     if items:
         ratio = filled / len(items)
-        if ratio < MIN_URL_FILLED[platform]:
-            errors.append(f"{prefix} URL 非空率 {ratio:.1%} < 下限 {MIN_URL_FILLED[platform]:.0%}")
+        min_filled = MIN_URL_FILLED.get(platform, 0.5)
+        if ratio < min_filled:
+            errors.append(f"{prefix} URL 非空率 {ratio:.1%} < 下限 {min_filled:.0%}")
         bad_scheme = [u for u in urls if u and not u.lower().startswith(("http://", "https://"))]
         if bad_scheme:
             errors.append(f"{prefix} 有 {len(bad_scheme)} 条非 http(s) 链接，例如 {bad_scheme[0][:60]}")
@@ -183,10 +190,11 @@ def validate_data_dir(bi, data_dir: Path):
         warnings.append("缺少 meta.json")
 
     present_platforms = []
+    latest_platforms = sorted(days[latest])
     for platform in PLATFORMS:
         if platform not in days[latest]:
             warnings.append(f"{source} 没有 {platform} 的快照（可能是该平台抓取失败）")
-            continue
+    for platform in latest_platforms:
         present_platforms.append(platform)
         day_path = data_dir / "day" / f"{latest}-{platform}.json"
         if not day_path.is_file():
