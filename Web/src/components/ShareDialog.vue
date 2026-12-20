@@ -22,6 +22,27 @@ async function shareFile() {
   }
 }
 
+const copied = ref(false)
+const copyFailed = ref(false)
+
+async function copyImage() {
+  if (!store.blob) return
+  try {
+    if (!navigator.clipboard || !('ClipboardItem' in window)) throw new Error('clipboard image unsupported')
+    const png = store.blob.type === 'image/png' ? store.blob : new Blob([store.blob], { type: 'image/png' })
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })])
+    copyFailed.value = false
+    copied.value = true
+    window.setTimeout(() => { copied.value = false }, 2000)
+  } catch (error) {
+    console.error(error)
+    copyFailed.value = true
+    window.setTimeout(() => { copyFailed.value = false }, 2500)
+  }
+}
+
+watch(() => store.objectUrl, () => { copied.value = false; copyFailed.value = false })
+
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape' && store.visible) store.close()
 }
@@ -70,6 +91,11 @@ onBeforeUnmount(() => {
               class="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10"
               @click="store.close()"
             >关闭</button>
+            <button
+              type="button"
+              class="rounded-lg border border-en-border px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/10"
+              @click="copyImage"
+            >{{ copied ? '已复制 ✓' : copyFailed ? '复制失败' : '复制图片' }}</button>
             <button
               v-if="canShareFiles"
               type="button"

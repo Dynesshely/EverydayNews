@@ -12,6 +12,51 @@ export interface ShareMeta {
 const FONT =
   "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans GB', sans-serif"
 
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
+}
+
+/** 把克隆区域里的 <img> 预取为 data URL：CORS 失败的走 wsrv.nl 图片代理，彻底失败就移除，避免 html-to-image 整体失败 */
+async function inlineImages(root: HTMLElement): Promise<void> {
+  const images = Array.from(root.querySelectorAll('img'))
+  await Promise.all(
+    images.map(async (img) => {
+      const src = img.getAttribute('src') || ''
+      if (!src || src.startsWith('data:')) return
+      let blob: Blob | null = null
+      try {
+        const res = await fetch(src, { mode: 'cors' })
+        if (res.ok) blob = await res.blob()
+      } catch {
+        /* CORS */
+      }
+      if (!blob) {
+        try {
+          const res = await fetch('https://wsrv.nl/?url=' + encodeURIComponent(src) + '&w=640')
+          if (res.ok) blob = await res.blob()
+        } catch {
+          /* proxy failed */
+        }
+      }
+      if (blob) {
+        try {
+          img.src = await blobToDataUrl(blob)
+        } catch {
+          img.remove()
+        }
+      } else {
+        img.remove()
+      }
+    }),
+  )
+}
+
 function node<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   css: string,
@@ -110,11 +155,14 @@ export async function shareElement(target: HTMLElement, meta: ShareMeta): Promis
 
   document.body.appendChild(poster)
   try {
-    await new Promise((resolve) => window.setTimeout(resolve, 60))
+    await inlineImages(clone)
+    await new Promise((resolve) => window.setTimeout(resolve, 80))
     const blob = await toBlob(poster, {
       pixelRatio: meta.layout === 'card' ? 2 : 1.25,
       cacheBust: false,
       backgroundColor: palette.page,
+      imagePlaceholder:
+        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
     })
     if (!blob) throw new Error('poster render failed')
     share.open(blob, meta.filename, url)
