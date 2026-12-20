@@ -2,6 +2,7 @@
 import type { NewsItem, BaiduNewsItem } from "../types";
 import { computed, h, ref } from "vue";
 import { useElementSize } from "@vueuse/core";
+import { sourceHeatLabel } from "../utils/sources";
 
 const props = defineProps<{
   items: NewsItem[];
@@ -95,7 +96,26 @@ function getBaiduColumns(items: NewsItem[]) {
 function getColumns(platform: string, items: NewsItem[]) {
   if (platform === "baidu") return getBaiduColumns(items);
   if (platform === "weibo") return weiboColumns;
-  return [];
+  if (platform === "bilibili") return [];
+  const first = items[0] as NewsItem & { heat?: number } | undefined;
+  const cols: any[] = [
+    { title: "#", key: "rank", width: 48, render: rankRender as any },
+    {
+      title: "标题",
+      key: "title",
+      ellipsis: { tooltip: true },
+      render: titleRender as any,
+    },
+  ];
+  if (first && typeof first.heat === "number") {
+    cols.push({
+      title: sourceHeatLabel(platform) || "热度",
+      key: "heat",
+      width: 96,
+      className: "tabular-nums",
+    });
+  }
+  return cols;
 }
 
 // --- 宽度自适应 ---------------------------------------------------------

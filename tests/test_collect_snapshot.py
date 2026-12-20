@@ -20,7 +20,7 @@ def test_collect_keeps_only_latest_snapshot_for_platform(collector, tmp_path):
         ["--news-root", str(news_root), "--staging", str(staging), "--platform", "baidu"]
     ) == 0
 
-    staged = staging / "2026" / "1220"
+    staged = staging / "CN" / "2026" / "1220"
     assert sorted(p.name for p in staged.iterdir()) == ["百度热搜榜.985.csv", "百度热搜榜.985.html"]
 
 

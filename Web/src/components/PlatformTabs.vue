@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { useAppStore } from "../stores/app";
 import type { Platform } from "../types";
+import { SOURCES } from "../utils/sources";
 
 const store = useAppStore();
 
-const tabs = [
+const tabs = computed(() => [
   { label: "全部", value: "all" },
-  { label: "百度热搜", value: "baidu" },
-  { label: "微博热搜", value: "weibo" },
-  { label: "B站热门", value: "bilibili" },
-];
+  ...SOURCES.map(s => ({ label: s.label, value: s.id })),
+]);
 
 function onChange(val: string) {
   store.setPlatform(val as Platform | "all");

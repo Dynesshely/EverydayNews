@@ -1,0 +1,173 @@
+{
+  "baidu": {
+    "label": "百度热搜",
+    "group": "cn",
+    "color": "#ef4444",
+    "heatLabel": "热度",
+    "minRows": 20,
+    "legacy": true
+  },
+  "weibo": {
+    "label": "微博热搜",
+    "group": "cn",
+    "color": "#f97316",
+    "heatLabel": "热度",
+    "minRows": 20,
+    "legacy": true
+  },
+  "bilibili": {
+    "label": "B站热门",
+    "group": "cn",
+    "color": "#3b82f6",
+    "heatLabel": "播放",
+    "minRows": 100,
+    "legacy": true
+  },
+  "zhihu": {
+    "label": "知乎热榜",
+    "group": "cn",
+    "color": "#0066ff",
+    "heatLabel": "热度",
+    "minRows": 20
+  },
+  "toutiao": {
+    "label": "今日头条热榜",
+    "group": "cn",
+    "color": "#f43f5e",
+    "heatLabel": "热度",
+    "minRows": 20
+  },
+  "bilibili-hotword": {
+    "label": "B站热搜词",
+    "group": "cn",
+    "color": "#22d3ee",
+    "heatLabel": "热度",
+    "minRows": 20
+  },
+  "36kr": {
+    "label": "36Kr 热榜",
+    "group": "cn",
+    "color": "#0d9488",
+    "heatLabel": "阅读",
+    "minRows": 10
+  },
+  "hackernews": {
+    "label": "Hacker News",
+    "group": "intl",
+    "color": "#ff6600",
+    "heatLabel": "score",
+    "minRows": 20
+  },
+  "google-trends": {
+    "label": "Google Trends",
+    "group": "intl",
+    "color": "#4285f4",
+    "heatLabel": "搜索量",
+    "minRows": 5
+  },
+  "wikipedia": {
+    "label": "Wikipedia 热门",
+    "group": "intl",
+    "color": "#64748b",
+    "heatLabel": "浏览",
+    "minRows": 20
+  },
+  "github-trending": {
+    "label": "GitHub Trending",
+    "group": "intl",
+    "color": "#111827",
+    "heatLabel": "今日 Star",
+    "minRows": 10
+  },
+  "bluesky": {
+    "label": "Bluesky 趋势",
+    "group": "intl",
+    "color": "#0284c7",
+    "heatLabel": "",
+    "minRows": 5
+  },
+  "mastodon": {
+    "label": "Mastodon 趋势",
+    "group": "intl",
+    "color": "#6364ff",
+    "heatLabel": "uses",
+    "minRows": 5
+  },
+  "lobsters": {
+    "label": "Lobsters",
+    "group": "intl",
+    "color": "#dc2626",
+    "heatLabel": "score",
+    "minRows": 5
+  },
+  "stackoverflow": {
+    "label": "Stack Overflow 热门",
+    "group": "intl",
+    "color": "#f48024",
+    "heatLabel": "score",
+    "minRows": 5
+  },
+  "devto": {
+    "label": "DEV Community",
+    "group": "intl",
+    "color": "#0a0a0a",
+    "heatLabel": "reactions",
+    "minRows": 5
+  },
+  "huggingface": {
+    "label": "HF Daily Papers",
+    "group": "intl",
+    "color": "#f59e0b",
+    "heatLabel": "upvotes",
+    "minRows": 5
+  },
+  "apple-charts": {
+    "label": "Apple 榜单",
+    "group": "intl",
+    "color": "#a1a1aa",
+    "heatLabel": "",
+    "minRows": 20
+  },
+  "steam": {
+    "label": "Steam 热销",
+    "group": "intl",
+    "color": "#1b2838",
+    "heatLabel": "",
+    "minRows": 5
+  },
+  "netflix": {
+    "label": "Netflix Top 10",
+    "group": "intl",
+    "color": "#e50914",
+    "heatLabel": "播放小时",
+    "minRows": 5
+  },
+  "yahoo-japan": {
+    "label": "Yahoo! Japan 话题",
+    "group": "intl",
+    "color": "#ff0033",
+    "heatLabel": "",
+    "minRows": 5
+  },
+  "google-news": {
+    "label": "Google News",
+    "group": "intl",
+    "color": "#34a853",
+    "heatLabel": "",
+    "minRows": 5
+  },
+  "ptt": {
+    "label": "PTT 热门看板",
+    "group": "intl",
+    "color": "#1e3a8a",
+    "heatLabel": "",
+    "minRows": 5
+  },
+  "yahoo-taiwan": {
+    "label": "Yahoo 奇摩新闻",
+    "group": "intl",
+    "color": "#7c3aed",
+    "heatLabel": "",
+    "minRows": 5
+  }
+}

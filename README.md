@@ -25,7 +25,7 @@
 
 ## 概览
 
-**EverydayNews** 是一个面向中文互联网热搜榜的自动化归档项目：每天定时抓取 **百度热搜 / 微博热搜 / B 站热门视频**，把每次快照以 CSV 落进 Git 仓库，再由前端构建脚本转成 JSON，最终以 SPA 的形式提供浏览、检索与趋势回看。
+**EverydayNews** 是一个面向中文互联网热搜榜的自动化归档项目：每天定时抓取 **百度热搜 / 微博热搜 / B 站热门视频**，并扩展了知乎热榜、今日头条热榜、36Kr 热榜与一批国际榜单（Hacker News、Google Trends、Wikipedia 等），把每次快照以 CSV 落进 Git 仓库，再由前端构建脚本转成 JSON，最终以 SPA 的形式提供浏览、检索与趋势回看。
 
 它想解决的问题很简单——热搜是**易逝**的。榜单刷新之后，当天上过什么、排到第几、热度多少，就没有地方能完整查到了。这里把「每小时都在变」的东西固化成可按天翻阅的档案。
 
@@ -66,6 +66,7 @@ flowchart LR
 | --- | --- | --- |
 | [`launcher-cn.yml`](.github/workflows/launcher-cn.yml) | 定时（`17 */2 * * *` UTC，每 2 小时）+ 手动 | 先用 due job 判断距上次快照是否已满 7 小时，到期才调用抓取工作流，最后合并成一次提交 |
 | [`fetcher-*.yml`](.github/workflows) | 由 launcher 调用 / 手动 | 单平台抓取；只读仓库，产物以 artifact 交给 merge job |
+| [`fetcher-more.yml`](.github/workflows/fetcher-more.yml) | 由 launcher 调用 / 手动 | 新增的国内 4 源 + 国际 17 源（`Fetchers/fetch_more_sources.py`） |
 | [`build-web.yml`](.github/workflows/build-web.yml) | push `main` / 数据提交后由 launcher 触发 / 手动 | 生成 JSON、校验、构建 SPA、发布到 Pages |
 | [`ci.yml`](.github/workflows/ci.yml) | PR / push `main`（按 paths 过滤）/ 手动 | pytest、ruff、`actionlint`、前端构建（含 vue-tsc） |
 
@@ -143,6 +144,13 @@ CSV      Git        JSON        SPA
 | 微博热搜 | `fetcher-weibo-hot-search.py` | `s.weibo.com/top/summary` | Selenium + BeautifulSoup | ~50 |
 | B 站热门 | `fetcher-bilibili-hot-videos.py` | `api.bilibili.com` 热门接口 | HTTP GET 分页（×10 页） | 200 |
 
+**扩展数据源**
+
+2026-12 起新增（统一由 `Fetchers/fetch_more_sources.py` 抓取，CSV 列为 `rank,title,url,heat,extra`，源元数据在仓库根 `sources.json`）：
+
+- 国内：知乎热榜、今日头条热榜、B 站热搜词、36Kr 热榜
+- 国际（`News/INTL/`）：Hacker News、Google Trends、Wikipedia、GitHub Trending、Bluesky、Mastodon、Lobsters、Stack Overflow、DEV Community、HF Daily Papers、Apple 榜单、Steam 热销、Netflix Top 10、Yahoo! Japan、Google News、PTT 热门看板、Yahoo 奇摩新闻
+
 **2. 归档（`News/CN/`）**
 
 ```
@@ -152,7 +160,7 @@ News/CN/{YYYY}/{MMDD}/
 └── BiliBili 热门视频.{minutes}.csv
 ```
 
-`{minutes}` 是抓取时刻在当天的分钟序号（北京时间 `hour * 60 + minute`），例如 `1200` 表示 20:00。归档文件**只增不改**，历史快照永不被覆写。
+`{minutes}` 是抓取时刻在当天的分钟序号（北京时间 `hour * 60 + minute`），例如 `1200` 表示 20:00。归档文件**只增不改**，历史快照永不被覆写。国际源归档在 `News/INTL/{YYYY}/{MMDD}/`，文件名是源 id（如 `hackernews.1016.csv`）。
 
 每轮抓取的三个平台会作为**一次提交**落库，并同步更新仓库根目录的 `data-status.json`（记录最近一次快照时间与各平台分钟数，供 launcher 判断「是否到期」）。
 

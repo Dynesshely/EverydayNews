@@ -12,11 +12,8 @@ export function formatDate(dateKey: string): string {
   return `${y}-${m}-${d}`
 }
 
+import { sourceLabel } from './sources'
+
 export function platformLabel(platform: string): string {
-  const map: Record<string, string> = {
-    baidu: '百度热搜',
-    weibo: '微博热搜',
-    bilibili: 'B站热门',
-  }
-  return map[platform] || platform
+  return sourceLabel(platform)
 }

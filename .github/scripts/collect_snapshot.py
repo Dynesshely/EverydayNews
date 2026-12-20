@@ -56,9 +56,10 @@ def select_snapshot_files(snapshot_dir: Path, platform: str | None = None) -> li
     ]
     if platform:
         keyword = PLATFORM_KEYWORDS.get(platform)
-        if keyword is None:
-            raise SystemExit(f"未知平台: {platform}")
-        files = [path for path in files if keyword in path.name]
+        if keyword is not None:
+            files = [path for path in files if keyword in path.name]
+        else:
+            files = [path for path in files if path.name.startswith(platform + ".")]
     if not files:
         return []
     top = max(minutes_of(path) for path in files)
@@ -71,7 +72,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="collect snapshot into artifact staging dir")
     parser.add_argument("--news-root", default="News/CN")
     parser.add_argument("--staging", default="artifact-staging")
-    parser.add_argument("--platform", default=None, choices=sorted(PLATFORM_KEYWORDS))
+    parser.add_argument("--platform", default=None)
     args = parser.parse_args(argv)
 
     news_root = Path(args.news_root)
@@ -82,7 +83,8 @@ def main(argv=None) -> int:
 
     relative = snapshot_dir.relative_to(news_root)
     staging_root = Path(args.staging)
-    target = staging_root / relative
+    region = news_root.name  # CN / INTL
+    target = staging_root / region / relative
     target.mkdir(parents=True, exist_ok=True)
 
     copied = []
@@ -93,6 +95,7 @@ def main(argv=None) -> int:
     outputs = {
         "dir": str(snapshot_dir),
         "relative": str(relative),
+        "region": region,
         "staging": str(staging_root),
         "files": str(len(copied)),
     }

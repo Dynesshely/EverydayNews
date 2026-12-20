@@ -1,0 +1,47 @@
+name: fetcher-more
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-more:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Fetch new sources (CN first batch + INTL)
+        run: python Fetchers/fetch_more_sources.py
+
+      - name: Collect CN snapshot
+        id: collect-cn
+        run: python .github/scripts/collect_snapshot.py --news-root News/CN --staging artifact-staging
+
+      - name: Collect INTL snapshot
+        id: collect-intl
+        run: python .github/scripts/collect_snapshot.py --news-root News/INTL --staging artifact-staging
+
+      - name: Validate CN snapshot
+        run: python Web/scripts/validate_data.py --news-dir "${{ steps.collect-cn.outputs.dir }}"
+
+      - name: Validate INTL snapshot
+        run: python Web/scripts/validate_data.py --news-dir "${{ steps.collect-intl.outputs.dir }}"
+
+      - name: Upload snapshot artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-more
+          path: artifact-staging
+          if-no-files-found: error
+          retention-days: 1

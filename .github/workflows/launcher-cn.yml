@@ -103,6 +103,11 @@ jobs:
     if: needs.due.outputs.due == 'true' && needs.due.outputs.weibo == 'true'
     uses: ./.github/workflows/fetcher-weibo-hot-search.yml
 
+  fetch-more:
+    needs: due
+    if: needs.due.outputs.due == 'true'
+    uses: ./.github/workflows/fetcher-more.yml
+
   merge:
     name: 合并快照并提交
     needs:
@@ -110,6 +115,7 @@ jobs:
       - fetch-baidu-hot-search
       - fetch-bilibili-hot-videos
       - fetch-weibo-hot-search
+      - fetch-more
     if: always() && !cancelled() && needs.due.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20

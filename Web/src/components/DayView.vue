@@ -5,6 +5,7 @@ import SnapshotTimeline from "./SnapshotTimeline.vue";
 import EmptyState from "./EmptyState.vue";
 import LoadingSpinner from "./LoadingSpinner.vue";
 import { platformLabel } from "../utils/format";
+import { allPlatformIds, sourceColor } from "../utils/sources";
 import { ArrowRight } from "@vicons/carbon";
 
 const store = useAppStore();
@@ -23,12 +24,7 @@ function jumpToPlatform(platform: string) {
 
 const isAllPlatforms = computed(() => store.currentPlatform === "all");
 
-const dotStyle = (platform: string) =>
-  ({
-    baidu: "bg-red-500",
-    weibo: "bg-orange-500",
-    bilibili: "bg-blue-500",
-  })[platform] || "bg-gray-400";
+const placeholderPlatforms = allPlatformIds();
 
 function cardLimit(platform: string): number | undefined {
   if (platform === "bilibili") return undefined;
@@ -50,7 +46,7 @@ function cardLimit(platform: string): number | undefined {
           class="space-y-6"
         >
           <div
-            v-for="plat in ['baidu', 'weibo', 'bilibili']"
+            v-for="plat in placeholderPlatforms"
             :key="plat"
             class="en-card rounded-2xl overflow-hidden"
           >
@@ -59,7 +55,7 @@ function cardLimit(platform: string): number | undefined {
             >
               <span
                 class="w-2 h-2 rounded-full shrink-0"
-                :class="dotStyle(plat)"
+                :style="{ backgroundColor: sourceColor(plat) }"
               ></span>
               <span
                 class="text-sm font-semibold text-gray-900 dark:text-gray-100"
@@ -85,7 +81,7 @@ function cardLimit(platform: string): number | undefined {
             <div class="flex items-center gap-2">
               <span
                 class="w-2 h-2 rounded-full shrink-0"
-                :class="dotStyle(dayData.platform)"
+                :style="{ backgroundColor: sourceColor(dayData.platform) }"
               ></span>
               <span
                 class="text-sm font-semibold text-gray-900 dark:text-gray-100"

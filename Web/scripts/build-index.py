@@ -19,7 +19,11 @@ from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 NEWS_DIR = ROOT.parent / "News" / "CN"
+NEWS_DIRS = [ROOT.parent / "News" / "CN", ROOT.parent / "News" / "INTL"]
 OUT_DIR = ROOT / "public" / "data"
+SOURCES_PATH = ROOT.parent / "sources.json"
+SOURCES = json.loads(SOURCES_PATH.read_text(encoding="utf-8")) if SOURCES_PATH.exists() else {}
+GENERIC_SOURCES = {key for key, meta in SOURCES.items() if not meta.get("legacy")}
 
 # {platform} / {chunk} -> list of search entries
 search_chunks: dict[str, list[dict]] = defaultdict(list)
@@ -29,6 +33,10 @@ day_index: dict[str, dict[str, list[int]]] = defaultdict(dict)
 
 def detect_platform_and_version(headers: list[str], filename: str) -> tuple[str, str]:
     """Return (platform, version) based on CSV headers."""
+    # 新源（sources.json 里没有 legacy 标记的）按文件名前缀判断：<source>.<minutes>.csv
+    stem = filename.split(".")[0]
+    if stem in GENERIC_SOURCES:
+        return stem, "v1"
     if "视频 ID" in headers:
         return "bilibili", "v1"
     if "热度类型" in headers:
@@ -75,6 +83,8 @@ def normalize_items(rows: list[dict], platform: str, version: str) -> list[dict]
                 item = normalize_weibo(row, idx)
             elif platform == "bilibili":
                 item = normalize_bilibili(row, idx)
+            elif platform in GENERIC_SOURCES:
+                item = normalize_generic(row, platform, idx)
             else:
                 continue
             if item:
@@ -82,6 +92,34 @@ def normalize_items(rows: list[dict], platform: str, version: str) -> list[dict]
         except Exception:
             continue
     return items
+
+
+def normalize_generic(row: dict, platform: str, idx: int) -> dict | None:
+    """新源统一格式：rank,title,url,heat,extra（extra 是 JSON）。"""
+    title = (row.get("title") or "").strip()
+    if not title:
+        return None
+    item: dict = {
+        "platform": platform,
+        "rank": try_int(row.get("rank") or "") or idx + 1,
+        "title": title,
+        "url": (row.get("url") or "").strip(),
+    }
+    heat = (row.get("heat") or "").strip()
+    if heat:
+        try:
+            item["heat"] = int(float(heat))
+        except ValueError:
+            pass
+    extra_text = (row.get("extra") or "").strip()
+    if extra_text:
+        try:
+            extra = json.loads(extra_text)
+            if isinstance(extra, dict):
+                item.update(extra)
+        except ValueError:
+            pass
+    return item
 
 
 def try_int(val: str) -> int:
@@ -345,38 +383,41 @@ def make_search_entry(item: dict, date_key: str, minutes: int) -> dict:
 
 
 def get_search_chunk_key(platform: str, date_key: str) -> str:
-    """Determine search chunk key. Bilibili uses monthly chunks, others yearly."""
-    if platform == "bilibili":
-        return f"{platform}/{date_key[:6]}"  # YYYYMM
-    return f"{platform}/{date_key[:4]}"       # YYYY
+    """Baidu / Weibo use yearly chunks; everything else monthly (smaller files)."""
+    if platform in ("baidu", "weibo"):
+        return f"{platform}/{date_key[:4]}"
+    return f"{platform}/{date_key[:6]}"
 
 
 def main():
-    if not NEWS_DIR.exists():
-        print(f"News directory not found: {NEWS_DIR}")
+    if not any(d.exists() for d in NEWS_DIRS):
+        print(f"News directory not found: {NEWS_DIRS}")
         return
 
     # --- Phase 0: pre-scan to count work ---
     _log("Phase 0: counting directories and files...")
     day_dirs: list[Path] = []
     csv_files_total = 0
-    for year_dir in sorted(NEWS_DIR.iterdir()):
-        if not year_dir.is_dir() or not year_dir.name.isdigit():
+    for news_root in NEWS_DIRS:
+        if not news_root.exists():
             continue
-        for day_dir in sorted(year_dir.iterdir()):
-            if not day_dir.is_dir():
+        for year_dir in sorted(news_root.iterdir()):
+            if not year_dir.is_dir() or not year_dir.name.isdigit():
                 continue
-            date_key = year_dir.name + day_dir.name
-            if not date_key.isdigit() or len(date_key) != 8:
-                continue
-            day_dirs.append(day_dir)
-            csv_files_total += len(list(day_dir.glob("*.csv")))
+            for day_dir in sorted(year_dir.iterdir()):
+                if not day_dir.is_dir():
+                    continue
+                date_key = year_dir.name + day_dir.name
+                if not date_key.isdigit() or len(date_key) != 8:
+                    continue
+                day_dirs.append(day_dir)
+                csv_files_total += len(list(day_dir.glob("*.csv")))
     print(f"Found {len(day_dirs)} days, {csv_files_total} CSV files")
 
     # --- Phase 1: scan and parse ---
     _log("Phase 1: scanning CSV files...")
     day_data_by_date: dict[str, dict] = defaultdict(lambda: {"date": "", "snapshots": []})
-    dates: list[str] = []
+    dates_set: set[str] = set()
     csvs_processed = 0
     skipped_count = 0
     # 链接自愈统计（只用于日志，不写盘）
@@ -385,7 +426,7 @@ def main():
 
     for day_idx, day_dir in enumerate(day_dirs):
         date_key = day_dir.parent.name + day_dir.name
-        dates.append(date_key)
+        dates_set.add(date_key)
 
         snapshots_by_key: dict[str, list[dict]] = defaultdict(list)
         day_csv_count = 0
@@ -470,7 +511,7 @@ def main():
     _progress_done()
 
     # Sort dates
-    dates.sort()
+    dates = sorted(dates_set)
     total_days = len(dates)
 
     # 链接自愈汇总（写盘前先打出来，便于对照校验脚本）
@@ -495,6 +536,10 @@ def main():
     # --- Phase 3: write index and search chunks ---
     _log("Phase 3: writing index and search chunks...")
 
+    # 平台顺序：sources.json 的顺序（旧三源在前），再补未知的
+    seen_platforms = {p for day in day_index.values() for p in day}
+    platforms = [p for p in SOURCES if p in seen_platforms] + sorted(seen_platforms - set(SOURCES))
+
     # index.json
     index_sorted = {d: {p: sorted(v) for p, v in platforms.items()} for d, platforms in day_index.items()}
     with open(OUT_DIR / "index.json", "w", encoding="utf-8") as f:
@@ -503,7 +548,7 @@ def main():
             "meta": {
                 "dateRange": [dates[0], dates[-1]] if dates else ["", ""],
                 "totalDays": total_days,
-                "platforms": ["baidu", "weibo", "bilibili"],
+                "platforms": platforms,
             },
         }, f, ensure_ascii=False)
     _log(f"  Wrote index.json ({len(day_index)} days)")

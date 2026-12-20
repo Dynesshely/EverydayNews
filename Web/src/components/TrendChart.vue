@@ -3,6 +3,7 @@ import { useAppStore } from '../stores/app'
 import { loadSearchChunk } from '../api/loader'
 import type { SearchEntry, Platform } from '../types'
 import { platformLabel } from '../utils/format'
+import { searchChunkKey, sourceColor } from '../utils/sources'
 import Fuse from 'fuse.js'
 import VChart from 'vue-echarts'
 import { use } from 'echarts/core'
@@ -31,19 +32,11 @@ async function getFuse(chunkKey: string): Promise<Fuse<SearchEntry>> {
 
 function getChunkKeys(): string[] {
   if (!store.index) return []
-  const dates = Object.keys(store.index.days)
-  const yearMonths = new Set<string>()
-  for (const d of dates) {
-    yearMonths.add(d.slice(0, 4))
+  const keys = new Set<string>()
+  for (const [date, dayPlatforms] of Object.entries(store.index.days)) {
+    for (const platform of Object.keys(dayPlatforms)) keys.add(searchChunkKey(platform, date))
   }
-  const keys: string[] = []
-  for (const y of yearMonths) {
-    keys.push(`baidu/${y}`, `weibo/${y}`)
-  }
-  for (const d of dates) {
-    keys.push(`bilibili/${d.slice(0, 6)}`)
-  }
-  return [...new Set(keys)]
+  return [...keys]
 }
 
 async function showTrend(title: string) {
@@ -90,12 +83,6 @@ const chartOption = computed<EChartsOption>(() => {
     byPlatform.get(item.platform)!.push(item)
   }
 
-  const colors: Record<string, string> = {
-    baidu: '#ef4444',
-    weibo: '#f97316',
-    bilibili: '#3b82f6',
-  }
-
   const series: EChartsOption['series'] = []
   const allDates = [...new Set(trendData.value.map(d => d.date))].sort()
 
@@ -110,8 +97,8 @@ const chartOption = computed<EChartsOption>(() => {
       data: items.map(i => [i.date, i.rank]),
       smooth: true,
       symbol: 'none',
-      lineStyle: { color: colors[platform] || '#6b7280', width: 2 },
-      itemStyle: { color: colors[platform] || '#6b7280' },
+      lineStyle: { color: sourceColor(platform), width: 2 },
+      itemStyle: { color: sourceColor(platform) },
       emphasis: { focus: 'series' },
     })
   }

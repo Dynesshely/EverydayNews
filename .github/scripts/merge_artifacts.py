@@ -39,6 +39,13 @@ for _stream in (sys.stdout, sys.stderr):
 
 TZ_CN = timezone(timedelta(hours=8))
 
+_SOURCES_FILE = Path(__file__).resolve().parents[2] / "sources.json"
+try:
+    SOURCES = json.loads(_SOURCES_FILE.read_text(encoding="utf-8"))
+except (OSError, ValueError):
+    SOURCES = {}
+GENERIC_SOURCES = {key for key, meta in SOURCES.items() if not meta.get("legacy")}
+
 # 文件名：<标题>.<当天分钟数>.csv，例如「百度热搜榜.494.csv」
 _FILE_RE = re.compile(r"^(?P<stem>.+)\.(?P<minutes>\d{1,4})\.(?P<ext>csv|html)$")
 _YEAR_RE = re.compile(r"^\d{4}$")
@@ -54,6 +61,9 @@ _PLATFORM_KEYWORDS = (
 
 def platform_of(filename: str) -> str | None:
     """按文件名判断平台；未知平台返回 None。"""
+    stem = filename.split(".")[0]
+    if stem in GENERIC_SOURCES:
+        return stem
     for keyword, platform in _PLATFORM_KEYWORDS:
         if keyword in filename:
             return platform
@@ -78,13 +88,14 @@ def iter_candidates(src: Path):
         parts = path.relative_to(src).parts
         if len(parts) < 3:
             continue
+        region = parts[-4] if len(parts) >= 4 and parts[-4] in ("CN", "INTL") else "CN"
         year, mmdd, filename = parts[-3], parts[-2], parts[-1]
         if not (_YEAR_RE.match(year) and _MMDD_RE.match(mmdd)):
             continue
         match = _FILE_RE.match(filename)
         if not match or platform_of(filename) is None:
             continue
-        yield path, Path(year) / mmdd / filename, match
+        yield path, Path(region) / year / mmdd / filename, match
 
 
 def load_status(path: Path) -> dict:
@@ -134,7 +145,6 @@ def main(argv=None) -> int:
     src = Path(args.src)
     if not src.is_absolute():
         src = (Path.cwd() / src).resolve()
-    news_root = repo / "News" / "CN"
     status_path = repo / args.status
 
     copied = []
@@ -143,11 +153,11 @@ def main(argv=None) -> int:
     captures = {}
 
     for source, relative, match in iter_candidates(src):
-        target = news_root / relative
+        target = repo / "News" / relative
         platform = platform_of(relative.name)
         minutes = int(match.group("minutes"))
         try:
-            moment = capture_time(int(relative.parts[0]), relative.parts[1], minutes)
+            moment = capture_time(int(relative.parts[1]), relative.parts[2], minutes)
         except ValueError:
             ignored.append(str(relative))
             continue
