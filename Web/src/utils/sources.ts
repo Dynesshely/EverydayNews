@@ -58,6 +58,11 @@ export function allPlatformIds(): string[] {
   return SOURCES.map(s => s.id)
 }
 
+/** 平台图标（Web/public/icons/<id>.png，由构建时随 public 一起发布） */
+export function sourceIcon(id: string): string {
+  return `${import.meta.env.BASE_URL}icons/${id}.png`
+}
+
 /** 搜索索引分块：百度/微博按年，其它（含 bilibili 与新源）按月。与 build-index.py 对齐。 */
 export function searchChunkKey(platform: string, date: string): string {
   if (platform === 'baidu' || platform === 'weibo') return `${platform}/${date.slice(0, 4)}`
