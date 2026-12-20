@@ -5,6 +5,7 @@ const store = useAppStore()
 </script>
 
 <template>
+  <div class="flex items-center gap-2">
   <n-date-picker
     :value="store.currentDate ? new Date(
       parseInt(store.currentDate.slice(0, 4)),
@@ -32,4 +33,12 @@ const store = useAppStore()
     size="medium"
     class="w-44"
   />
+  <n-button
+    size="medium"
+    secondary
+    :disabled="store.currentDate === store.latestDate"
+    aria-label="回到最新日期"
+    @click="store.setDate(store.latestDate)"
+  >最新</n-button>
+  </div>
 </template>

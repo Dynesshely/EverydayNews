@@ -30,21 +30,24 @@ async function getFuse(chunkKey: string): Promise<Fuse<SearchEntry>> {
   return fuse
 }
 
-function getChunkKeys(): string[] {
+function getChunkKeys(platform?: string): string[] {
   if (!store.index) return []
   const keys = new Set<string>()
   for (const [date, dayPlatforms] of Object.entries(store.index.days)) {
-    for (const platform of Object.keys(dayPlatforms)) keys.add(searchChunkKey(platform, date))
+    for (const p of Object.keys(dayPlatforms)) {
+      if (platform && p !== platform) continue
+      keys.add(searchChunkKey(p, date))
+    }
   }
   return [...keys]
 }
 
-async function showTrend(title: string) {
+async function showTrend(title: string, platform?: string) {
   trendTitle.value = title
   trendLoading.value = true
   trendData.value = []
 
-  const chunkKeys = getChunkKeys()
+  const chunkKeys = getChunkKeys(platform)
   const results: SearchEntry[] = []
 
   const batchSize = 5

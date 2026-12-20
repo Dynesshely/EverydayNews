@@ -10,6 +10,10 @@ const props = defineProps<{
   limit?: number;
 }>();
 
+const emit = defineEmits<{
+  (e: "trend", title: string): void;
+}>();
+
 const limited = computed(() =>
   props.limit ? props.items.slice(0, props.limit) : props.items,
 );
@@ -46,6 +50,27 @@ function titleRender(row: { url?: string; title?: string }) {
     row.title ?? "",
   );
 }
+
+const trendColumn = {
+  title: "",
+  key: "__trend",
+  width: 56,
+  render: (row: { title?: string }) =>
+    h(
+      "button",
+      {
+        type: "button",
+        class:
+          "text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60",
+        "aria-label": `查看 ${row.title ?? ""} 的趋势`,
+        onClick: (e: Event) => {
+          e.stopPropagation();
+          emit("trend", row.title ?? "");
+        },
+      },
+      "趋势",
+    ),
+};
 
 const baiduV1Columns = [
   { title: "#", key: "rank", width: 48, render: rankRender as any },
@@ -94,8 +119,8 @@ function getBaiduColumns(items: NewsItem[]) {
 }
 
 function getColumns(platform: string, items: NewsItem[]) {
-  if (platform === "baidu") return getBaiduColumns(items);
-  if (platform === "weibo") return weiboColumns;
+  if (platform === "baidu") return [...getBaiduColumns(items), trendColumn];
+  if (platform === "weibo") return [...weiboColumns, trendColumn];
   if (platform === "bilibili") return [];
   const first = items[0] as NewsItem & { heat?: number } | undefined;
   const cols: any[] = [
@@ -115,6 +140,7 @@ function getColumns(platform: string, items: NewsItem[]) {
       className: "tabular-nums",
     });
   }
+  cols.push(trendColumn);
   return cols;
 }
 

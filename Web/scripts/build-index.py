@@ -533,6 +533,29 @@ def main():
             _progress(f"  Writing: {idx + 1}/{len(day_files)} day files ({pct:.1f}%)")
     _progress_done()
 
+    # --- Phase 2.5: per-day overview summary (for the "全部" overview grid) ---
+    _log("Phase 2.5: writing day summaries...")
+    summaries: dict[str, dict] = {}
+    for _key, data in day_data_by_date.items():
+        date = data["date"]
+        platform = data["platform"]
+        snapshots = data["snapshots"]
+        last = snapshots[-1] if snapshots else {"items": []}
+        top = [
+            {k: item[k] for k in ("rank", "title", "url", "heat") if k in item}
+            for item in last.get("items", [])[:3]
+        ]
+        summaries.setdefault(date, {"date": date, "platforms": {}})["platforms"][platform] = {
+            "snapshots": len(snapshots),
+            "count": len(last.get("items", [])),
+            "minutes": last.get("minutes"),
+            "top": top,
+        }
+    for date, summary in summaries.items():
+        with open(day_out / f"{date}-summary.json", "w", encoding="utf-8") as f:
+            json.dump(summary, f, ensure_ascii=False)
+    _log(f"  Wrote {len(summaries)} day summaries")
+
     # --- Phase 3: write index and search chunks ---
     _log("Phase 3: writing index and search chunks...")
 
