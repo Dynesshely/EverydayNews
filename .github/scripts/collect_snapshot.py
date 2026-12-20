@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""抓取结束后：找到本次产生的快照目录、校验、并暂存到 artifact 目录。
+"""抓取结束后：找到本次产生的快照、只挑出该平台最新的一份，暂存到 artifact 目录。
 
 用法::
 
-    python .github/scripts/collect_snapshot.py --news-root News/CN --staging artifact-staging
+    python .github/scripts/collect_snapshot.py --news-root News/CN --staging artifact-staging --platform baidu
 
 会在 GITHUB_OUTPUT 里写入 dir / staging / files，供后续步骤引用。
 """
@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -23,6 +24,8 @@ for _stream in (sys.stdout, sys.stderr):
         _stream.reconfigure(encoding="utf-8")
 
 PATTERN = "[0-9][0-9][0-9][0-9]/[0-9][0-9][0-9][0-9]"
+PLATFORM_KEYWORDS = {"baidu": "百度", "weibo": "微博", "bilibili": "BiliBili"}
+_MINUTES_RE = re.compile(r"\.(\d{1,4})\.(?:csv|html)$")
 
 
 def newest_snapshot_dir(news_root: Path) -> Path:
@@ -36,27 +39,56 @@ def newest_snapshot_dir(news_root: Path) -> Path:
     return max(candidates, key=lambda path: path.stat().st_mtime)
 
 
+def minutes_of(path: Path) -> int:
+    match = _MINUTES_RE.search(path.name)
+    return int(match.group(1)) if match else -1
+
+
+def select_snapshot_files(snapshot_dir: Path, platform: str | None = None) -> list[Path]:
+    """只要「该平台、minutes 最大」的那一份快照文件（csv + html）。
+
+    目录里还留着历史快照，全部上传没有意义（还会让 merge 端把旧分钟数当成最新）。
+    """
+    files = [
+        path
+        for path in snapshot_dir.iterdir()
+        if path.is_file() and path.suffix in {".csv", ".html"}
+    ]
+    if platform:
+        keyword = PLATFORM_KEYWORDS.get(platform)
+        if keyword is None:
+            raise SystemExit(f"未知平台: {platform}")
+        files = [path for path in files if keyword in path.name]
+    if not files:
+        return []
+    top = max(minutes_of(path) for path in files)
+    if top < 0:
+        return []
+    return sorted(path for path in files if minutes_of(path) == top)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="collect snapshot into artifact staging dir")
     parser.add_argument("--news-root", default="News/CN")
     parser.add_argument("--staging", default="artifact-staging")
+    parser.add_argument("--platform", default=None, choices=sorted(PLATFORM_KEYWORDS))
     args = parser.parse_args(argv)
 
     news_root = Path(args.news_root)
     snapshot_dir = newest_snapshot_dir(news_root)
+    selected = select_snapshot_files(snapshot_dir, args.platform)
+    if not any(path.suffix == ".csv" for path in selected):
+        raise SystemExit(f"{snapshot_dir} 里没有 {args.platform or ''} 的 CSV")
+
     relative = snapshot_dir.relative_to(news_root)
     staging_root = Path(args.staging)
     target = staging_root / relative
     target.mkdir(parents=True, exist_ok=True)
 
     copied = []
-    for source in sorted(snapshot_dir.iterdir()):
-        if source.is_file() and source.suffix in {".csv", ".html"}:
-            shutil.copy2(source, target / source.name)
-            copied.append(source.name)
-
-    if not any(name.endswith(".csv") for name in copied):
-        raise SystemExit(f"{snapshot_dir} 里没有 CSV")
+    for source in selected:
+        shutil.copy2(source, target / source.name)
+        copied.append(source.name)
 
     outputs = {
         "dir": str(snapshot_dir),

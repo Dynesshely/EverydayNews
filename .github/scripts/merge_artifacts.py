@@ -157,7 +157,9 @@ def main(argv=None) -> int:
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)
             copied.append(str(relative))
-        captures[(moment.strftime("%Y%m%d"), platform)] = minutes
+        key = (moment.strftime("%Y%m%d"), platform)
+        # 同一个平台可能有多份快照（旧文件也会被收集），必须取最大的分钟数而不是最后遍历到的
+        captures[key] = max(captures.get(key, 0), minutes)
 
     status = load_status(status_path)
     new_status = merge_status(status, captures)

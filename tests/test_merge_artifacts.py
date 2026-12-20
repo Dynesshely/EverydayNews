@@ -61,3 +61,19 @@ def test_merge_without_artifacts(merger, tmp_path, capsys):
     summary = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
     assert summary["copied"] == 0
     assert not (repo / "data-status.json").exists()
+
+def test_merge_uses_max_minutes_per_platform(merger, tmp_path, capsys):
+    """同一平台在多个 artifact 里出现旧快照时，lastMinutes 取最大（最新）的 minutes。"""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    src = tmp_path / "artifacts"
+    _write_csv(src / "data-baidu" / "2026" / "1220" / "百度热搜榜.985.csv")
+    _write_csv(src / "data-weibo" / "2026" / "1220" / "百度热搜榜.494.csv")
+
+    assert merger.main(["--repo", str(repo), "--src", str(src)]) == 0
+    summary = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert summary["byPlatform"]["baidu"]["minutes"] == 985
+
+    status = json.loads((repo / "data-status.json").read_text(encoding="utf-8"))
+    assert status["lastMinutes"]["baidu"] == 985
+    assert status["lastCaptureAt"] == "2026-12-20T16:25:00+08:00"
