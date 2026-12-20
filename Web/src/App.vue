@@ -6,7 +6,7 @@ import AppHeader from './components/AppHeader.vue'
 import PlatformTabs from './components/PlatformTabs.vue'
 import DateNavigator from './components/DateNavigator.vue'
 import SearchPanel from './components/SearchPanel.vue'
-import HeaderSearch from './components/HeaderSearch.vue'
+import HeaderToolbar from './components/HeaderToolbar.vue'
 import DayView from './components/DayView.vue'
 import AppFooter from './components/AppFooter.vue'
 import { defineAsyncComponent } from 'vue'
@@ -207,22 +207,23 @@ watch(() => store.themeMode, (mode) => {
             class="transition-[padding] duration-300 ease-out"
             :style="{ paddingLeft: headerPad, paddingRight: headerPad }"
           >
-            <div class="h-16 flex items-center">
-              <AppHeader />
-            </div>
-            <!-- 滚动后滑入：分组 tabs / 平台选择 / 日期 / 搜索 -->
-            <div
-              class="grid transition-all duration-300 ease-out"
-              :class="docked ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
-              :inert="!docked"
-              :aria-hidden="!docked"
-            >
-              <div :class="docked ? 'overflow-visible' : 'overflow-hidden'">
-                <div class="flex flex-wrap items-center gap-3 pb-3">
-                  <PlatformTabs />
-                  <DateNavigator />
-                  <HeaderSearch class="min-w-[13rem] flex-1" />
-                </div>
+            <!-- 顶栏固定 64px 高：常态显示品牌，滚动后同一行交叉滑入紧凑工具条（高度不变） -->
+            <div class="relative h-16">
+              <div
+                class="absolute inset-0 flex items-center transition-all duration-300 ease-out"
+                :class="docked ? 'pointer-events-none -translate-y-2 opacity-0' : 'translate-y-0 opacity-100'"
+                :inert="docked"
+                :aria-hidden="docked"
+              >
+                <AppHeader />
+              </div>
+              <div
+                class="absolute inset-0 flex items-center transition-all duration-300 ease-out"
+                :class="docked ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-2 opacity-0'"
+                :inert="!docked"
+                :aria-hidden="!docked"
+              >
+                <HeaderToolbar />
               </div>
             </div>
           </div>

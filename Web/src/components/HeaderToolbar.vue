@@ -1,0 +1,138 @@
+<script setup lang="ts">
+import { useAppStore } from '../stores/app'
+import type { SourceGroup } from '../stores/app'
+import { SOURCES } from '../utils/sources'
+import { Sun, Moon } from '@vicons/carbon'
+import HeaderSearch from './HeaderSearch.vue'
+
+const store = useAppStore()
+const logoUrl = import.meta.env.BASE_URL + 'favicon.svg'
+
+const groups: { label: string; value: SourceGroup }[] = [
+  { label: '全部', value: 'all' },
+  { label: '国内', value: 'cn' },
+  { label: '国际', value: 'intl' },
+  { label: '学术', value: 'academic' },
+]
+
+const platformOptions = computed(() => {
+  const shown = store.currentGroup === 'all' ? ['cn', 'intl', 'academic'] : [store.currentGroup]
+  return shown.map((g) => ({
+    type: 'group' as const,
+    label: g === 'cn' ? '国内' : g === 'intl' ? '国际' : '学术',
+    key: g,
+    children: SOURCES.filter((s) => s.group === g).map((s) => ({
+      label: s.label,
+      value: s.id,
+    })),
+  }))
+})
+
+const selectValue = computed(() => (store.currentPlatform === 'all' ? null : store.currentPlatform))
+const dateValue = computed(() =>
+  store.currentDate
+    ? new Date(
+        parseInt(store.currentDate.slice(0, 4)),
+        parseInt(store.currentDate.slice(4, 6)) - 1,
+        parseInt(store.currentDate.slice(6, 8)),
+      ).getTime()
+    : null,
+)
+
+function onPlatform(value: string | null) {
+  void store.setPlatform(value ?? 'all')
+}
+
+function onDate(value: number | null) {
+  if (!value) return
+  const d = new Date(value)
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  store.setDate(`${y}${m}${day}`)
+}
+
+function isDisabled(ts: number) {
+  const d = new Date(ts)
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return !store.availableDates.includes(`${y}${m}${day}`)
+}
+</script>
+
+<template>
+  <div class="flex w-full min-w-0 items-center gap-2 overflow-x-auto lg:gap-3">
+    <img :src="logoUrl" alt="" width="24" height="24" class="size-6 shrink-0 rounded-md shadow-sm" />
+    <span class="hidden xl:block shrink-0 text-sm font-semibold text-en-text">EverydayNews</span>
+
+    <div
+      class="flex shrink-0 items-center gap-0.5 rounded-lg bg-en-surface-2 p-0.5"
+      role="tablist"
+      aria-label="数据源分组"
+    >
+      <button
+        v-for="g in groups"
+        :key="g.value"
+        type="button"
+        role="tab"
+        :aria-selected="store.currentGroup === g.value"
+        class="rounded-md px-2 py-1 text-xs font-medium transition-colors whitespace-nowrap"
+        :class="store.currentGroup === g.value
+          ? 'bg-en-surface text-en-text shadow-sm'
+          : 'text-en-text-secondary hover:text-en-text'"
+        @click="store.setGroup(g.value)"
+      >
+        {{ g.label }}
+      </button>
+    </div>
+
+    <n-select
+      :value="selectValue"
+      :options="platformOptions"
+      placeholder="选择平台"
+      clearable
+      filterable
+      size="small"
+      class="w-32 shrink-0"
+      aria-label="选择平台"
+      @update:value="onPlatform"
+    />
+
+    <n-date-picker
+      :value="dateValue"
+      type="date"
+      size="small"
+      :is-date-disabled="isDisabled"
+      :input-props="{ 'aria-label': '选择日期' }"
+      clearable
+      class="w-32 shrink-0"
+      @update:value="onDate"
+    />
+
+    <n-button
+      v-if="store.currentDate !== store.latestDate"
+      size="tiny"
+      secondary
+      class="shrink-0"
+      @click="store.setDate(store.latestDate)"
+    >最新</n-button>
+
+    <HeaderSearch class="min-w-[8rem] flex-1" />
+
+    <n-button
+      quaternary
+      circle
+      size="small"
+      class="shrink-0"
+      :title="store.themeMode === 'light' ? '切换暗色模式' : '切换亮色模式'"
+      :aria-label="store.themeMode === 'light' ? '切换暗色模式' : '切换亮色模式'"
+      @click="store.toggleTheme()"
+    >
+      <template #icon>
+        <n-icon v-if="store.themeMode === 'light'"><Sun /></n-icon>
+        <n-icon v-else><Moon /></n-icon>
+      </template>
+    </n-button>
+  </div>
+</template>

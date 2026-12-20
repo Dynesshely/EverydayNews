@@ -18,6 +18,7 @@ declare module 'vue' {
     DayView: typeof import('./components/DayView.vue')['default']
     EmptyState: typeof import('./components/EmptyState.vue')['default']
     HeaderSearch: typeof import('./components/HeaderSearch.vue')['default']
+    HeaderToolbar: typeof import('./components/HeaderToolbar.vue')['default']
     LoadingSpinner: typeof import('./components/LoadingSpinner.vue')['default']
     NButton: typeof import('naive-ui')['NButton']
     NCard: typeof import('naive-ui')['NCard']
