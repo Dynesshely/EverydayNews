@@ -2,11 +2,12 @@
 import { useAppStore } from '../stores/app'
 import type { SourceGroup } from '../stores/app'
 import { SOURCES } from '../utils/sources'
-import { Sun, Moon } from '@vicons/carbon'
+import { Sun, Moon, Filter } from '@vicons/carbon'
 import HeaderSearch from './HeaderSearch.vue'
 
 const store = useAppStore()
 const logoUrl = import.meta.env.BASE_URL + 'favicon.svg'
+const filterOpen = ref(false)
 
 const groups: { label: string; value: SourceGroup }[] = [
   { label: '全部', value: 'all' },
@@ -62,63 +63,121 @@ function isDisabled(ts: number) {
 </script>
 
 <template>
-  <div class="flex w-full min-w-0 items-center gap-2 overflow-x-auto lg:gap-3">
+  <div class="flex w-full min-w-0 items-center gap-2 lg:gap-3">
     <img :src="logoUrl" alt="" width="24" height="24" class="size-6 shrink-0 rounded-md shadow-sm" />
-    <span class="hidden xl:block shrink-0 text-sm font-semibold text-en-text">EverydayNews</span>
+    <span class="hidden shrink-0 text-sm font-semibold text-en-text xl:block">EverydayNews</span>
 
-    <div
-      class="flex shrink-0 items-center gap-0.5 rounded-lg bg-en-surface-2 p-0.5"
-      role="tablist"
-      aria-label="数据源分组"
-    >
-      <button
-        v-for="g in groups"
-        :key="g.value"
-        type="button"
-        role="tab"
-        :aria-selected="store.currentGroup === g.value"
-        class="rounded-md px-2 py-1 text-xs font-medium transition-colors whitespace-nowrap"
-        :class="store.currentGroup === g.value
-          ? 'bg-en-surface text-en-text shadow-sm'
-          : 'text-en-text-secondary hover:text-en-text'"
-        @click="store.setGroup(g.value)"
+    <!-- 桌面：同一行内的紧凑工具条 -->
+    <div class="hidden min-w-0 shrink-0 items-center gap-2 md:flex lg:gap-3">
+      <div
+        class="flex shrink-0 items-center gap-0.5 rounded-lg bg-en-surface-2 p-0.5"
+        role="tablist"
+        aria-label="数据源分组"
       >
-        {{ g.label }}
-      </button>
+        <button
+          v-for="g in groups"
+          :key="g.value"
+          type="button"
+          role="tab"
+          :aria-selected="store.currentGroup === g.value"
+          class="whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium transition-colors"
+          :class="store.currentGroup === g.value
+            ? 'bg-en-surface text-en-text shadow-sm'
+            : 'text-en-text-secondary hover:text-en-text'"
+          @click="store.setGroup(g.value)"
+        >
+          {{ g.label }}
+        </button>
+      </div>
+
+      <n-select
+        :value="selectValue"
+        :options="platformOptions"
+        placeholder="选择平台"
+        clearable
+        filterable
+        size="small"
+        class="w-32 shrink-0"
+        aria-label="选择平台"
+        @update:value="onPlatform"
+      />
+
+      <n-date-picker
+        :value="dateValue"
+        type="date"
+        size="small"
+        :is-date-disabled="isDisabled"
+        :input-props="{ 'aria-label': '选择日期' }"
+        clearable
+        class="w-32 shrink-0"
+        @update:value="onDate"
+      />
+
+      <n-button
+        v-if="store.currentDate !== store.latestDate"
+        size="tiny"
+        secondary
+        class="shrink-0"
+        @click="store.setDate(store.latestDate)"
+      >最新</n-button>
     </div>
 
-    <n-select
-      :value="selectValue"
-      :options="platformOptions"
-      placeholder="选择平台"
-      clearable
-      filterable
-      size="small"
-      class="w-32 shrink-0"
-      aria-label="选择平台"
-      @update:value="onPlatform"
-    />
+    <!-- 窄屏（< md）：筛选收进一个 popover，不产生横向滚动 -->
+    <n-popover v-model:show="filterOpen" trigger="click" placement="bottom-start" :style="{ padding: '12px' }">
+      <template #trigger>
+        <n-button class="shrink-0 md:hidden" size="small" secondary aria-label="筛选">
+          <template #icon><n-icon><Filter /></n-icon></template>
+        </n-button>
+      </template>
+      <div class="w-64 space-y-3">
+        <div class="flex flex-wrap items-center gap-0.5 rounded-lg bg-en-surface-2 p-0.5" role="tablist" aria-label="数据源分组">
+          <button
+            v-for="g in groups"
+            :key="g.value"
+            type="button"
+            role="tab"
+            :aria-selected="store.currentGroup === g.value"
+            class="rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
+            :class="store.currentGroup === g.value
+              ? 'bg-en-surface text-en-text shadow-sm'
+              : 'text-en-text-secondary hover:text-en-text'"
+            @click="store.setGroup(g.value)"
+          >
+            {{ g.label }}
+          </button>
+        </div>
+        <n-select
+          :value="selectValue"
+          :options="platformOptions"
+          placeholder="选择平台"
+          clearable
+          filterable
+          size="small"
+          class="w-full"
+          aria-label="选择平台"
+          @update:value="onPlatform"
+        />
+        <n-date-picker
+          :value="dateValue"
+          type="date"
+          size="small"
+          :is-date-disabled="isDisabled"
+          :input-props="{ 'aria-label': '选择日期' }"
+          clearable
+          class="w-full"
+          @update:value="onDate"
+        />
+        <n-button
+          v-if="store.currentDate !== store.latestDate"
+          size="small"
+          secondary
+          block
+          @click="store.setDate(store.latestDate)"
+        >回到最新日期</n-button>
+      </div>
+    </n-popover>
 
-    <n-date-picker
-      :value="dateValue"
-      type="date"
-      size="small"
-      :is-date-disabled="isDisabled"
-      :input-props="{ 'aria-label': '选择日期' }"
-      clearable
-      class="w-32 shrink-0"
-      @update:value="onDate"
-    />
-
-    <n-button
-      v-if="store.currentDate !== store.latestDate"
-      size="tiny"
-      secondary
-      class="shrink-0"
-      @click="store.setDate(store.latestDate)"
-    >最新</n-button>
-
-    <HeaderSearch class="min-w-[8rem] flex-1" />
+    <HeaderSearch class="min-w-0 flex-1" />
 
     <n-button
       quaternary
