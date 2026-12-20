@@ -3,7 +3,7 @@
 
 用法::
 
-    python .github/scripts/collect_snapshot.py --news-root News/CN --staging .artifact
+    python .github/scripts/collect_snapshot.py --news-root News/CN --staging artifact-staging
 
 会在 GITHUB_OUTPUT 里写入 dir / staging / files，供后续步骤引用。
 """
@@ -34,7 +34,7 @@ def newest_snapshot_dir(news_root: Path) -> Path:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="collect snapshot into artifact staging dir")
     parser.add_argument("--news-root", default="News/CN")
-    parser.add_argument("--staging", default=".artifact")
+    parser.add_argument("--staging", default="artifact-staging")
     args = parser.parse_args(argv)
 
     news_root = Path(args.news_root)
@@ -71,3 +71,4 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

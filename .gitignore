@@ -20,4 +20,5 @@ __pycache__/
 .ruff_cache/
 
 # CI 中间产物（artifact staging）
-.artifact/
+artifact-staging/
+
