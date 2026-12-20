@@ -39,7 +39,7 @@ HT = "{https://trends.google.com/trending/rss}"
 TIMEOUT = 25
 
 
-def http_get(url: str, headers: dict | None = None, data: bytes | None = None) -> bytes:
+def http_get(url: str, headers: dict | None = None, data: bytes | None = None, tries: int = 3) -> bytes:
     merged = {
         "User-Agent": UA,
         "Accept": "*/*",
@@ -47,9 +47,17 @@ def http_get(url: str, headers: dict | None = None, data: bytes | None = None) -
     }
     if headers:
         merged.update(headers)
-    req = urllib.request.Request(url, data=data, headers=merged, method="POST" if data else "GET")
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
-        return resp.read()
+    last_error: Exception | None = None
+    for attempt in range(tries):
+        try:
+            req = urllib.request.Request(url, data=data, headers=merged, method="POST" if data else "GET")
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+                return resp.read()
+        except Exception as exc:  # 网络抖动 / IncompleteRead / DNS 偶发
+            last_error = exc
+            if attempt < tries - 1:
+                time.sleep(1.5 * (attempt + 1))
+    raise last_error if last_error else RuntimeError("http_get failed")
 
 
 def get_json(url: str, headers: dict | None = None, data: bytes | None = None):
@@ -810,7 +818,20 @@ def fetch_douban_movie() -> list[dict]:
 
 
 def fetch_zhihu_daily() -> list[dict]:
-    data = get_json("https://news-at.zhihu.com/api/4/news/latest")
+    data = None
+    last_error: Exception | None = None
+    # GitHub Actions runner 上 news-at.zhihu.com 偶尔 DNS 解析失败；daily.zhihu.com 同一接口做兜底
+    for url in (
+        "https://news-at.zhihu.com/api/4/news/latest",
+        "https://daily.zhihu.com/api/4/news/latest",
+    ):
+        try:
+            data = get_json(url)
+            break
+        except Exception as exc:
+            last_error = exc
+    if data is None:
+        raise last_error if last_error else RuntimeError("zhihu daily failed")
     entries = list(data.get("stories") or []) + list(data.get("top_stories") or [])
     seen = set()
     items = []
