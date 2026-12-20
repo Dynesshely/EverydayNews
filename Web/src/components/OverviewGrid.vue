@@ -2,7 +2,11 @@
 import type { DaySummary, SummaryTopItem } from "../types";
 import { sourceColor, sourceHeatLabel, sourceIcon, sourceIconMask, sourceIconPath, sourceMeta } from "../utils/sources";
 import { BILIBILI_ICONS, MASKED_ICONS, PLATFORM_MARKS, THEME_ICONS } from "../utils/platformMarks";
-import { formatNumber } from "../utils/format";
+import { formatDate, formatNumber } from "../utils/format";
+import { useAppStore } from "../stores/app";
+import { Share } from "@vicons/carbon";
+
+const store = useAppStore();
 
 const props = defineProps<{
   summary: DaySummary | null;
@@ -27,6 +31,18 @@ interface Card {
 }
 
 const failedIcons = ref<Set<string>>(new Set())
+
+async function shareCard(event: MouseEvent, card: Card) {
+  const article = (event.currentTarget as HTMLElement | null)?.closest("article");
+  if (!article) return;
+  const { shareElement } = await import("../share/poster");
+  await shareElement(article as HTMLElement, {
+    title: card.label,
+    subtitle: `${formatDate(store.currentDate)} · ${card.count} 条快照`,
+    filename: `everydaynews-${store.currentDate}-${card.id}.png`,
+    layout: "card",
+  });
+}
 
 const RICH_PLATFORMS = new Set([
   "github-trending",
@@ -173,7 +189,7 @@ function secondLine(id: string, item: SummaryTopItem): string {
 
 <template>
   <!-- 瀑布流：CSS multi-column，卡片高度按内容自然错落 -->
-  <div v-if="cards.length" class="columns-1 gap-4 md:columns-2 xl:columns-3">
+  <div v-if="cards.length" data-share-region="cards" class="columns-1 gap-4 md:columns-2 xl:columns-3">
     <article
       v-for="card in cards"
       :key="card.id"
@@ -248,8 +264,19 @@ function secondLine(id: string, item: SummaryTopItem): string {
         <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">
           {{ card.label }}
         </h3>
-        <span class="ml-auto text-xs text-gray-400 dark:text-gray-500 tabular-nums shrink-0">
-          {{ card.snapshots }} 个快照 · {{ card.count }} 条
+        <span class="ml-auto flex shrink-0 items-center gap-1">
+          <span class="text-xs text-gray-400 dark:text-gray-500 tabular-nums">
+            {{ card.snapshots }} 个快照 · {{ card.count }} 条
+          </span>
+          <button
+            type="button"
+            class="share-hide inline-flex size-6 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-black/5 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-gray-500 dark:hover:bg-white/10 dark:hover:text-gray-200"
+            :aria-label="`分享 ${card.label}`"
+            :title="`分享 ${card.label}`"
+            @click.stop="shareCard($event, card)"
+          >
+            <n-icon :size="14"><Share /></n-icon>
+          </button>
         </span>
       </header>
 
@@ -331,7 +358,7 @@ function secondLine(id: string, item: SummaryTopItem): string {
 
       <button
         type="button"
-        class="mt-3 inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 rounded"
+        class="share-hide mt-3 inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 rounded"
         @click="emit('select', card.id)"
       >
         查看该平台全部 {{ card.count }} 条 →

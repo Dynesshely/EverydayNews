@@ -40,6 +40,8 @@ declare module 'vue' {
     PlatformTabs: typeof import('./components/PlatformTabs.vue')['default']
     SearchPanel: typeof import('./components/SearchPanel.vue')['default']
     SearchResultItem: typeof import('./components/SearchResultItem.vue')['default']
+    ShareDialog: typeof import('./components/ShareDialog.vue')['default']
+    ShareFab: typeof import('./components/ShareFab.vue')['default']
     SnapshotCard: typeof import('./components/SnapshotCard.vue')['default']
     SnapshotTimeline: typeof import('./components/SnapshotTimeline.vue')['default']
     TrendChart: typeof import('./components/TrendChart.vue')['default']
