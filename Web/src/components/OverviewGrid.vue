@@ -38,6 +38,17 @@ const RICH_PLATFORMS = new Set([
   "apple-charts",
   "google-trends",
   "36kr",
+  "netease-news",
+  "tieba",
+  "juejin",
+  "v2ex",
+  "netease-music",
+  "douban-movie",
+  "zhihu-daily",
+  "qq-music",
+  "hupu",
+  "thepaper",
+  "cls",
 ]);
 
 const cards = computed<Card[]>(() => {
@@ -53,7 +64,7 @@ const cards = computed<Card[]>(() => {
       snapshots: summary.platforms[p].snapshots,
       count: summary.platforms[p].count,
       top: summary.platforms[p].top,
-      kind: p === "bilibili" ? "video" : RICH_PLATFORMS.has(p) ? "rich" : "list",
+      kind: p === "bilibili" || p === "bilibili-ranking" ? "video" : RICH_PLATFORMS.has(p) ? "rich" : "list",
     }));
 });
 
@@ -93,6 +104,32 @@ function secondLine(id: string, item: SummaryTopItem): string {
       return item.traffic ? `搜索量 ${item.traffic}` : "";
     case "36kr":
       return [item.author, item.praise ? `${formatNumber(item.praise)} 赞` : ""].filter(Boolean).join(" · ");
+    case "netease-news":
+      return item.source ? `来源：${item.source}` : "";
+    case "tieba":
+      return item.abstract ?? "";
+    case "juejin":
+      return [
+        item.author,
+        `${formatNumber(item.likes ?? 0)} 赞`,
+        `${formatNumber(item.comments ?? 0)} 评论`,
+      ].filter(Boolean).join(" · ");
+    case "v2ex":
+      return [item.node, item.author].filter(Boolean).join(" · ");
+    case "netease-music":
+      return item.artists ?? "";
+    case "qq-music":
+      return item.singer ?? "";
+    case "douban-movie":
+      return item.rating ? `评分 ${item.rating}` : "";
+    case "zhihu-daily":
+      return item.hint ?? "";
+    case "hupu":
+      return `${formatNumber(item.replies ?? 0)} 回复`;
+    case "thepaper":
+      return item.interactions ? `互动 ${item.interactions}` : "";
+    case "cls":
+      return item.brief ?? "";
     default:
       return "";
   }
