@@ -201,8 +201,8 @@ watch(() => store.themeMode, (mode) => {
         href="#main-content"
         class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:text-gray-900 focus:shadow"
       >跳到主要内容</a>
-      <n-layout class="min-h-screen">
-        <n-layout-header class="en-header">
+      <div class="min-h-screen">
+        <header class="en-header">
           <div
             class="transition-[padding] duration-300 ease-out"
             :style="{ paddingLeft: headerPad, paddingRight: headerPad }"
@@ -226,8 +226,8 @@ watch(() => store.themeMode, (mode) => {
               </div>
             </div>
           </div>
-        </n-layout-header>
-        <n-layout-content>
+        </header>
+        <div>
           <div id="main-content" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
             <section class="space-y-1.5">
               <h2 class="text-2xl font-semibold tracking-tight text-en-text">
@@ -253,8 +253,8 @@ watch(() => store.themeMode, (mode) => {
             <AppFooter />
             <TrendChart v-if="trendVisible" ref="trendRef" />
           </div>
-        </n-layout-content>
-      </n-layout>
+        </div>
+      </div>
     </n-message-provider>
   </n-config-provider>
 </template>
