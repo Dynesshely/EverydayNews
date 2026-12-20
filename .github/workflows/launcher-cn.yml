@@ -2,10 +2,8 @@ name: launcher-cn
 
 on:
   schedule:
-    # 避开整点：GitHub Actions 的 schedule 在整点前后最拥堵，会被延迟甚至直接丢弃。
-    # GitHub 的 cron 不支持表达式随机化，所以这里做两层「随机偏移」：
-    #   1) 三档各自用不同的分钟（错峰，不再都是 :00）；
-    #   2) 由 jitter job 在每次运行时再 sleep 0~5 分钟的随机时长。
+    # 错开整点：GitHub Actions 的 schedule 在整点前后最拥堵，会被延迟甚至直接丢弃。
+    # 三档各自用不同分钟，不再都是 :00（静态错峰，不新增任何 CI 时间）。
     - cron: "7 4 * * *"
     - cron: "23 12 * * *"
     - cron: "41 22 * * *"
@@ -21,32 +19,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  jitter:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Random start delay (0-5 min)
-        run: |
-          delay=$((RANDOM % 300))
-          echo "jitter: sleep ${delay}s"
-          sleep "${delay}"
-
   fetch-baidu-hot-search:
-    needs: jitter
     uses: ./.github/workflows/fetcher-baidu-hot-search.yml
 
   fetch-bilibili-hot-videos:
-    needs: jitter
     uses: ./.github/workflows/fetcher-bilibili-hot-videos.yml
 
   fetch-weibo-hot-search:
-    needs: jitter
     uses: ./.github/workflows/fetcher-weibo-hot-search.yml
 
   merge:
     runs-on: ubuntu-latest
     if: ${{ always() }}
     needs:
-      - jitter
       - fetch-baidu-hot-search
       - fetch-bilibili-hot-videos
       - fetch-weibo-hot-search
