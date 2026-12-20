@@ -49,6 +49,19 @@ const RICH_PLATFORMS = new Set([
   "hupu",
   "thepaper",
   "cls",
+  "arxiv",
+  "biorxiv",
+  "medrxiv",
+  "nature",
+  "science",
+  "pnas",
+  "nature-comms",
+  "elife",
+  "pubmed-trending",
+  "openalex",
+  "crossref",
+  "chinaxiv",
+  "ncpssd",
 ]);
 
 const cards = computed<Card[]>(() => {
@@ -130,6 +143,22 @@ function secondLine(id: string, item: SummaryTopItem): string {
       return item.interactions ? `互动 ${item.interactions}` : "";
     case "cls":
       return item.brief ?? "";
+    case "arxiv":
+    case "biorxiv":
+    case "medrxiv":
+    case "nature":
+    case "science":
+    case "pnas":
+    case "nature-comms":
+    case "elife":
+    case "openalex":
+    case "crossref":
+    case "chinaxiv":
+      return [item.authors, item.journal, item.date].filter(Boolean).join(" · ");
+    case "ncpssd":
+      return item.journal ?? "";
+    case "pubmed-trending":
+      return "";
     default:
       return "";
   }

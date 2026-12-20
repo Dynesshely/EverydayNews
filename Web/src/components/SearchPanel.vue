@@ -36,6 +36,7 @@ const scopeLabel = computed(() => {
   if (store.currentPlatform !== 'all') return platformLabel(store.currentPlatform)
   if (store.currentGroup === 'cn') return `国内平台（${store.visiblePlatformIds.length} 个）`
   if (store.currentGroup === 'intl') return `国际平台（${store.visiblePlatformIds.length} 个）`
+  if (store.currentGroup === 'academic') return `学术平台（${store.visiblePlatformIds.length} 个）`
   return `全部平台（${store.visiblePlatformIds.length} 个）`
 })
 

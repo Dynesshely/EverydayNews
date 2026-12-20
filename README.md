@@ -150,6 +150,7 @@ CSV      Git        JSON        SPA
 
 - 国内：知乎热榜、今日头条热榜、B 站热搜词、36Kr 热榜、腾讯新闻热榜、网易新闻热榜、贴吧热议、掘金热榜、V2EX 热帖、东方财富人气榜、网易云音乐飙升榜、B 站全站排行榜、豆瓣热门电影、知乎日报、QQ 音乐热歌榜、虎扑热帖、什么值得买、IT之家、澎湃新闻、财联社
 - 国际（`News/INTL/`）：Hacker News、Google Trends、Wikipedia、GitHub Trending、Bluesky、Mastodon、Lobsters、Stack Overflow、DEV Community、HF Daily Papers、Apple 榜单、Steam 热销、Netflix Top 10、Yahoo! Japan、Google News、PTT 热门看板、Yahoo 奇摩新闻
+- 学术（`News/INTL/`，界面「学术」分组）：arXiv 最新（cs.AI）、bioRxiv、medRxiv、Nature、Science、PNAS、Nature Communications、eLife、PubMed Trending、OpenAlex 高被引、Crossref 最新、ChinaXiv 最新、NCPSSD 最新文献
 
 **2. 归档（`News/CN/`）**
 
@@ -230,7 +231,7 @@ Web/
     ├── components/
     │   ├── AppHeader.vue        品牌头 + 统计 + 主题切换
     │   ├── AppFooter.vue        页脚（统计、仓库链接、访问计数）
-    │   ├── PlatformTabs.vue     分组 tab（全部 / 国内 / 国际）+ 平台下拉
+    │   ├── PlatformTabs.vue     分组 tab（全部 / 国内 / 国际 / 学术）+ 平台下拉
     │   ├── DateNavigator.vue    日期选择（仅开放有数据的日期）+「最新」
     │   ├── SearchPanel.vue      检索面板（范围跟随当前分组/平台）
     │   ├── DayView.vue          速览网格 / 单平台的编排层

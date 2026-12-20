@@ -9,13 +9,14 @@ const groups: { label: string; value: SourceGroup }[] = [
   { label: "全部", value: "all" },
   { label: "国内", value: "cn" },
   { label: "国际", value: "intl" },
+  { label: "学术", value: "academic" },
 ];
 
 const platformOptions = computed(() => {
-  const shown = store.currentGroup === "all" ? ["cn", "intl"] : [store.currentGroup];
+  const shown = store.currentGroup === "all" ? ["cn", "intl", "academic"] : [store.currentGroup];
   return shown.map((g) => ({
     type: "group" as const,
-    label: g === "cn" ? "国内" : "国际",
+    label: g === "cn" ? "国内" : g === "intl" ? "国际" : "学术",
     key: g,
     children: SOURCES.filter((s) => s.group === g).map((s) => ({
       label: s.label,

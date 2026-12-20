@@ -989,6 +989,302 @@ def fetch_cls() -> list[dict]:
     return items
 
 
+# ---------------------------------------------------------------- 学术
+
+
+def _xml_text(el: ET.Element, name: str) -> str:
+    """按本地名取第一个后代元素的文本（兼容 RSS 1.0 / Atom 命名空间）。"""
+    for child in el.iter():
+        if child.tag.split("}")[-1] == name:
+            return " ".join("".join(child.itertext()).split())
+    return ""
+
+
+def _xml_all(el: ET.Element, name: str) -> list[str]:
+    out = []
+    for child in el.iter():
+        if child.tag.split("}")[-1] == name:
+            text = " ".join("".join(child.itertext()).split())
+            if text:
+                out.append(text)
+    return out
+
+
+def fetch_arxiv() -> list[dict]:
+    url = (
+        "https://export.arxiv.org/api/query?search_query=cat:cs.AI"
+        "&sortBy=submittedDate&sortOrder=descending&max_results=30"
+    )
+    root = ET.fromstring(http_get(url))
+    ns = "{http://www.w3.org/2005/Atom}"
+    items = []
+    for entry in root.findall(ns + "entry"):
+        title = " ".join((entry.findtext(ns + "title") or "").split())
+        link = entry.findtext(ns + "id") or ""
+        if not title or not link:
+            continue
+        authors = [a.findtext(ns + "name") or "" for a in entry.findall(ns + "author")]
+        author_text = ", ".join(a for a in authors[:3] if a)
+        if len(authors) > 3:
+            author_text += " 等"
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": link,
+                "extra": {
+                    "authors": author_text,
+                    "date": (entry.findtext(ns + "published") or "")[:10],
+                    "abstract": " ".join((entry.findtext(ns + "summary") or "").split())[:300],
+                },
+            }
+        )
+    return items
+
+
+def _fetch_biorxiv(server: str) -> list[dict]:
+    today = datetime.now(BJT).date()
+    start = today - timedelta(days=3)
+    url = f"https://api.{server}.org/details/{server}/{start.isoformat()}/{today.isoformat()}"
+    data = get_json(url)
+    items = []
+    for entry in data.get("collection", []):
+        title = " ".join((entry.get("title") or "").split())
+        doi = (entry.get("doi") or "").strip()
+        if not title or not doi:
+            continue
+        authors = [a.strip() for a in (entry.get("authors") or "").split(";") if a.strip()]
+        author_text = ", ".join(authors[:3])
+        if len(authors) > 3:
+            author_text += " 等"
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": f"https://doi.org/{doi}",
+                "extra": {
+                    "authors": author_text,
+                    "date": entry.get("date") or "",
+                    "category": entry.get("category") or "",
+                    "abstract": " ".join((entry.get("abstract") or "").split())[:300],
+                },
+            }
+        )
+    return items
+
+
+def fetch_biorxiv() -> list[dict]:
+    return _fetch_biorxiv("biorxiv")
+
+
+def fetch_medrxiv() -> list[dict]:
+    return _fetch_biorxiv("medrxiv")
+
+
+def _fetch_journal_rss(url: str, journal: str) -> list[dict]:
+    root = ET.fromstring(http_get(url))
+    entries = [e for e in root.iter() if e.tag.split("}")[-1] == "item"]
+    items = []
+    for entry in entries[:40]:
+        title = strip_tags(_xml_text(entry, "title")).strip()
+        link = _xml_text(entry, "link")
+        if not title or not link:
+            continue
+        creators = _xml_all(entry, "creator") or _xml_all(entry, "author")
+        date = _xml_text(entry, "date") or _xml_text(entry, "pubDate")
+        description = strip_tags(_xml_text(entry, "description") or _xml_text(entry, "encoded"))
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": link,
+                "extra": {
+                    "authors": ", ".join(creators[:3]),
+                    "date": date[:10],
+                    "journal": journal,
+                    "abstract": " ".join(description.split())[:250],
+                },
+            }
+        )
+    return items
+
+
+def fetch_nature() -> list[dict]:
+    return _fetch_journal_rss("https://www.nature.com/nature.rss", "Nature")
+
+
+def fetch_science() -> list[dict]:
+    return _fetch_journal_rss(
+        "https://www.science.org/action/showFeed?type=etoc&feed=rss&jc=science", "Science"
+    )
+
+
+def fetch_pnas() -> list[dict]:
+    return _fetch_journal_rss(
+        "https://www.pnas.org/action/showFeed?type=etoc&feed=rss&jc=pnas", "PNAS"
+    )
+
+
+def fetch_nature_comms() -> list[dict]:
+    return _fetch_journal_rss("https://www.nature.com/ncomms.rss", "Nature Communications")
+
+
+def fetch_elife() -> list[dict]:
+    return _fetch_journal_rss("https://elifesciences.org/rss/recent.xml", "eLife")
+
+
+def fetch_pubmed_trending() -> list[dict]:
+    page = http_get("https://pubmed.ncbi.nlm.nih.gov/trending/").decode("utf-8", "replace")
+    anchors = re.findall(r"<a[^>]*docsum-title[^>]*>.*?</a>", page, re.S)
+    items = []
+    for anchor in anchors:
+        href = re.search(r'href="([^"]+)"', anchor)
+        text = re.search(r">(.*?)</a>", anchor, re.S)
+        if not href or not text:
+            continue
+        title = " ".join(strip_tags(text.group(1)).split())
+        if not title:
+            continue
+        link = href.group(1)
+        if link.startswith("/"):
+            link = "https://pubmed.ncbi.nlm.nih.gov" + link
+        items.append({"rank": len(items) + 1, "title": title, "url": link, "extra": {}})
+    return items[:20]
+
+
+def fetch_openalex() -> list[dict]:
+    today = datetime.now(BJT).date()
+    start = today - timedelta(days=30)
+    url = (
+        "https://api.openalex.org/works?filter=from_publication_date:"
+        + start.isoformat()
+        + ",type:article&sort=cited_by_count:desc&per-page=25"
+    )
+    data = get_json(url)
+    items = []
+    for work in data.get("results", []):
+        title = " ".join((work.get("display_name") or work.get("title") or "").split())
+        if not title:
+            continue
+        location = work.get("primary_location") or {}
+        source = location.get("source") or {}
+        authors = [
+            (a.get("author") or {}).get("display_name") or ""
+            for a in work.get("authorships", [])
+        ]
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": work.get("doi") or location.get("landing_page_url") or "",
+                "heat": int(work.get("cited_by_count") or 0),
+                "extra": {
+                    "authors": ", ".join(a for a in authors[:3] if a),
+                    "journal": source.get("display_name") or "",
+                    "date": work.get("publication_date") or "",
+                },
+            }
+        )
+    return items
+
+
+def fetch_crossref() -> list[dict]:
+    today = datetime.now(BJT).date()
+    start = today - timedelta(days=2)
+    url = (
+        "https://api.crossref.org/works?filter=from-pub-date:"
+        + start.isoformat()
+        + "&sort=created&order=desc&rows=30"
+    )
+    data = get_json(url)
+    items = []
+    for work in (data.get("message") or {}).get("items", []):
+        titles = work.get("title") or []
+        title = " ".join((titles[0] if titles else "").split())
+        if not title:
+            continue
+        authors = []
+        for a in work.get("author") or []:
+            name = " ".join(x for x in [a.get("given"), a.get("family")] if x)
+            if name:
+                authors.append(name)
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": work.get("URL") or ("https://doi.org/" + (work.get("DOI") or "")),
+                "extra": {
+                    "authors": ", ".join(authors[:3]),
+                    "journal": ((work.get("container-title") or [""])[0] or ""),
+                    "date": ((work.get("created") or {}).get("date-time") or "")[:10],
+                },
+            }
+        )
+    return items
+
+
+def fetch_chinaxiv() -> list[dict]:
+    now = datetime.now(timezone.utc)
+    start = (now - timedelta(days=14)).strftime("%Y-%m-%dT00:00:00Z")
+    end = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    url = (
+        "https://global.chinaxiv.org/oaiapi/getdata?verb=ListRecords&metadataPrefix=oai_dc"
+        "&source=chinaxiv&startTime=" + urllib.parse.quote(start) + "&endTime=" + urllib.parse.quote(end)
+    )
+    root = ET.fromstring(http_get(url))
+    records = [e for e in root.iter() if e.tag.split("}")[-1] == "record"]
+    items = []
+    for record in records[:40]:
+        title = _xml_text(record, "title")
+        article_id = _xml_text(record, "article-id")
+        if not title or not article_id:
+            continue
+        authors = _xml_all(record, "author")
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": f"https://www.chinaxiv.org/abs/{article_id}",
+                "extra": {
+                    "authors": ", ".join(authors[:3]),
+                    "date": _xml_text(record, "date"),
+                    "abstract": _xml_text(record, "abstract")[:250],
+                },
+            }
+        )
+    return items
+
+
+def fetch_ncpssd() -> list[dict]:
+    page = http_get("https://www.ncpssd.org/").decode("utf-8", "replace")
+    marker = page.find('class="clr latest-list"')
+    if marker < 0:
+        marker = page.find("latest-list")
+    block = page[marker : marker + 30000] if marker >= 0 else page
+    matches = list(
+        re.finditer(r"<a[^>]*onclick=\"openDetail\('([^']+)'\)\"[^>]*title='([^']*)'", block)
+    )
+    items = []
+    for idx, match in enumerate(matches):
+        path = html.unescape(match.group(1))
+        title = html.unescape(match.group(2)).strip()
+        if not title:
+            continue
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(block)
+        tail = block[match.end() : end]
+        journal_match = re.search(r"<span>(.*?)</span>", tail, re.S)
+        journal = strip_tags(journal_match.group(1)).strip() if journal_match else ""
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": "https://www.ncpssd.org" + path,
+                "extra": {"journal": journal},
+            }
+        )
+    return items
+
+
 ADAPTERS = {
     "zhihu": ("CN", fetch_zhihu),
     "toutiao": ("CN", fetch_toutiao),
@@ -1027,6 +1323,19 @@ ADAPTERS = {
     "ithome": ("CN", fetch_ithome),
     "thepaper": ("CN", fetch_thepaper),
     "cls": ("CN", fetch_cls),
+    "arxiv": ("INTL", fetch_arxiv),
+    "biorxiv": ("INTL", fetch_biorxiv),
+    "medrxiv": ("INTL", fetch_medrxiv),
+    "nature": ("INTL", fetch_nature),
+    "science": ("INTL", fetch_science),
+    "pnas": ("INTL", fetch_pnas),
+    "nature-comms": ("INTL", fetch_nature_comms),
+    "elife": ("INTL", fetch_elife),
+    "pubmed-trending": ("INTL", fetch_pubmed_trending),
+    "openalex": ("INTL", fetch_openalex),
+    "crossref": ("INTL", fetch_crossref),
+    "chinaxiv": ("INTL", fetch_chinaxiv),
+    "ncpssd": ("INTL", fetch_ncpssd),
 }
 
 

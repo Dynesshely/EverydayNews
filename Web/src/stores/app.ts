@@ -9,7 +9,7 @@ import { SOURCES, allPlatformIds, sourceMeta } from '../utils/sources'
 
 const THEME_KEY = 'everydaynews-theme'
 
-export type SourceGroup = 'all' | 'cn' | 'intl'
+export type SourceGroup = 'all' | 'cn' | 'intl' | 'academic'
 
 function getSavedTheme(): ThemeMode {
   try {
@@ -24,7 +24,7 @@ export const useAppStore = defineStore('app', {
     index: null as IndexData | null,
     meta: null as MetaInfo | null,
     currentDate: '' as string,
-    /** 当前一级分组：全部 / 国内 / 国际 */
+    /** 当前一级分组：全部 / 国内 / 国际 / 学术 */
     currentGroup: 'all' as SourceGroup,
     /** 'all' = 显示该分组的概览网格；否则 = 单平台 */
     currentPlatform: 'all' as Platform | 'all',
@@ -82,7 +82,7 @@ export const useAppStore = defineStore('app', {
         this.currentPlatform = platform
         const meta = sourceMeta(platform)
         if (meta) this.currentGroup = meta.group
-      } else if (group === 'cn' || group === 'intl') {
+      } else if (group === 'cn' || group === 'intl' || group === 'academic') {
         this.currentGroup = group
         this.currentPlatform = 'all'
       }

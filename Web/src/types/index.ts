@@ -125,6 +125,10 @@ export interface SummaryTopItem {
   singer?: string
   hotRank?: number
   code?: string
+  authors?: string
+  journal?: string
+  date?: string
+  category?: string
 }
 
 export interface PlatformSummary {

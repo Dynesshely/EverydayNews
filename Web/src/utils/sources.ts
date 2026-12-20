@@ -4,7 +4,7 @@
 export interface SourceMeta {
   id: string
   label: string
-  group: 'cn' | 'intl'
+  group: 'cn' | 'intl' | 'academic'
   color: string
   heatLabel: string
 }
@@ -50,6 +50,19 @@ export const SOURCES: SourceMeta[] = [
   { id: "google-news", label: "Google News", group: "intl", color: "#34a853", heatLabel: "" },
   { id: "ptt", label: "PTT 热门看板", group: "intl", color: "#1e3a8a", heatLabel: "" },
   { id: "yahoo-taiwan", label: "Yahoo 奇摩新闻", group: "intl", color: "#7c3aed", heatLabel: "" },
+  { id: "arxiv", label: "arXiv 最新", group: "academic", color: "#b31b1b", heatLabel: "" },
+  { id: "biorxiv", label: "bioRxiv 最新", group: "academic", color: "#4c8c4a", heatLabel: "" },
+  { id: "medrxiv", label: "medRxiv 最新", group: "academic", color: "#9b3a62", heatLabel: "" },
+  { id: "nature", label: "Nature 最新", group: "academic", color: "#c40000", heatLabel: "" },
+  { id: "science", label: "Science 最新", group: "academic", color: "#1b5aad", heatLabel: "" },
+  { id: "pnas", label: "PNAS 最新", group: "academic", color: "#e0731b", heatLabel: "" },
+  { id: "nature-comms", label: "Nature Communications", group: "academic", color: "#0284c7", heatLabel: "" },
+  { id: "elife", label: "eLife 最新", group: "academic", color: "#1d7a4a", heatLabel: "" },
+  { id: "pubmed-trending", label: "PubMed Trending", group: "academic", color: "#2c5f8a", heatLabel: "" },
+  { id: "openalex", label: "OpenAlex 高被引", group: "academic", color: "#3b82f6", heatLabel: "被引" },
+  { id: "crossref", label: "Crossref 最新", group: "academic", color: "#1f6feb", heatLabel: "" },
+  { id: "chinaxiv", label: "ChinaXiv 最新", group: "academic", color: "#d74e21", heatLabel: "" },
+  { id: "ncpssd", label: "NCPSSD 最新文献", group: "academic", color: "#6d28d9", heatLabel: "" },
 ]
 
 const SOURCE_MAP = new Map(SOURCES.map(s => [s.id, s]))
