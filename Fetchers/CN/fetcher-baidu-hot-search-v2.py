@@ -1,11 +1,13 @@
-﻿from dataclasses import dataclass, field
-from datetime import datetime, timedelta, UTC
+﻿import json
+import os
+from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from enum import Enum
 from typing import List, Optional
-import os
-import requests
+
 import pandas as pd
-import json
+import requests
+
 
 # 枚举类型定义
 class HotTagType(str, Enum):
@@ -161,7 +163,7 @@ class HotSearchBoard:
         df.to_csv(csv_path, index=False, encoding='utf-8-sig')
         df.to_html(html_path, index=False, classes='table table-striped')
         
-        print(f"数据已保存到:")
+        print("数据已保存到:")
         print(f"CSV文件: {csv_path}")
         print(f"HTML文件: {html_path}")
         

@@ -1,4 +1,4 @@
-﻿# Mac stuff:
+# Mac stuff:
 .DS_Store
 
 # RustRover
@@ -12,3 +12,12 @@
 Web/public/data/
 Web/dist/
 Web/node_modules/
+
+# Python / 测试缓存
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# CI 中间产物（artifact staging）
+.artifact/

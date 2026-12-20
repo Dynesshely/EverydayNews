@@ -3,9 +3,6 @@ name: build-web
 on:
   push:
     branches: [main]
-  workflow_run:
-    workflows: ["launcher-cn"]
-    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +17,7 @@ concurrency:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -44,6 +42,10 @@ jobs:
       - name: Generate JSON data from CSVs
         working-directory: ./Web
         run: python scripts/build-index.py
+
+      - name: Validate generated data
+        working-directory: ./Web
+        run: python scripts/validate_data.py --data-dir public/data
 
       - name: Install dependencies
         working-directory: ./Web

@@ -1,0 +1,5 @@
+# 微博抓取（Selenium）所需，包含通用依赖
+-r requirements.txt
+beautifulsoup4==4.15.0
+lxml==6.2.1
+selenium==4.55.0

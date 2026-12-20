@@ -1,0 +1,52 @@
+name: 新平台归档需求
+description: 希望 EverydayNews 也归档某个平台的热搜 / 热榜
+title: "[平台名] 希望归档 <榜单名>"
+labels: ["platform-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢提案！请尽量写清楚平台、字段与展示方式，方便评估工作量。
+  - type: input
+    id: platform
+    attributes:
+      label: 平台与榜单
+      placeholder: 例如：知乎热榜 / 抖音热点榜
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: 榜单地址
+      placeholder: https://...
+    validations:
+      required: true
+  - type: checkboxes
+    id: fields
+    attributes:
+      label: 想要的字段
+      options:
+        - label: 排名
+        - label: 标题
+        - label: 链接
+        - label: 热度值
+        - label: 分类 / 标签
+        - label: 配图
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: 期望抓取频率
+      options:
+        - 跟随项目现有节奏（约每 8 小时）
+        - 每天 1 次
+        - 其他（在补充说明里写）
+  - type: textarea
+    id: display
+    attributes:
+      label: 希望怎么展示
+      placeholder: 表格 / 封面卡片 / 趋势图……
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充说明
+      placeholder: 是否需要登录、是否有反爬限制、是否愿意提交抓取脚本等

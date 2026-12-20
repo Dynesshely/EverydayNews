@@ -1,7 +1,8 @@
-﻿import requests
-import os
-import pandas as pd
+﻿import os
 from datetime import datetime, timedelta
+
+import pandas as pd
+import requests
 
 url = 'https://top.baidu.com/api/board?platform=wise&tab=realtime'
 
