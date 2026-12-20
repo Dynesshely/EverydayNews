@@ -202,7 +202,12 @@ watch(() => store.themeMode, (mode) => {
         class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:text-gray-900 focus:shadow"
       >跳到主要内容</a>
       <div class="min-h-screen">
-        <header class="en-header" :class="{ 'is-docked': docked }">
+        <header
+          class="sticky top-0 z-20 border-b border-en-border backdrop-saturate-150 transition-colors duration-300"
+          :class="docked
+            ? 'bg-en-surface/86 shadow-sm backdrop-blur-2xl'
+            : 'bg-en-surface/72 backdrop-blur-md'"
+        >
           <div
             class="transition-[padding] duration-300 ease-out"
             :style="{ paddingLeft: headerPad, paddingRight: headerPad }"

@@ -25,10 +25,10 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
     </div>
     <div class="flex items-center gap-3 shrink-0">
       <div v-if="store.meta" class="hidden md:flex items-center gap-2">
-        <span class="en-chip">
+        <span class="inline-flex items-center gap-1 rounded-full border border-en-border bg-en-surface px-2.5 py-0.5 text-xs text-en-text-secondary">
           {{ store.meta.dateRange[0] }} ~ {{ store.meta.dateRange[1] }}
         </span>
-        <span class="en-chip">{{ store.meta.totalDays }} 天</span>
+        <span class="inline-flex items-center gap-1 rounded-full border border-en-border bg-en-surface px-2.5 py-0.5 text-xs text-en-text-secondary">{{ store.meta.totalDays }} 天</span>
       </div>
       <n-button
         quaternary

@@ -177,7 +177,7 @@ function secondLine(id: string, item: SummaryTopItem): string {
     <article
       v-for="card in cards"
       :key="card.id"
-      class="en-card mb-4 break-inside-avoid rounded-2xl border border-en-border p-4"
+      class="mb-4 break-inside-avoid rounded-2xl border border-en-border bg-en-surface p-4 shadow-en-card"
     >
       <header class="flex items-center gap-2">
         <!-- B 站：站点当前 favicon + 圆角底（浅色淡蓝 / 深色半透明） -->

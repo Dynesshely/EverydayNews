@@ -93,7 +93,7 @@ function handleResultClick(entry: SearchEntry) {
 </script>
 
 <template>
-  <section class="en-card overflow-hidden">
+  <section class="overflow-hidden rounded-xl border border-en-border bg-en-surface shadow-en-card">
     <div class="px-5 pt-5 pb-4 sm:px-6 sm:pt-6 sm:pb-5">
       <h2 class="text-base font-semibold text-gray-900 dark:text-gray-100">
         热搜档案搜索
