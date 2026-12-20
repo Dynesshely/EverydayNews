@@ -7,6 +7,7 @@ import PlatformTabs from './components/PlatformTabs.vue'
 import DateNavigator from './components/DateNavigator.vue'
 import SearchPanel from './components/SearchPanel.vue'
 import DayView from './components/DayView.vue'
+import AppFooter from './components/AppFooter.vue'
 import { defineAsyncComponent } from 'vue'
 
 const TrendChart = defineAsyncComponent(() => import('./components/TrendChart.vue'))
@@ -216,6 +217,7 @@ watch(() => store.themeMode, (mode) => {
             <SearchPanel />
 
             <DayView @show-trend="handleShowTrend" />
+            <AppFooter />
             <TrendChart v-if="trendVisible" ref="trendRef" />
           </div>
         </n-layout-content>

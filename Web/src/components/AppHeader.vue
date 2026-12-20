@@ -3,26 +3,19 @@ import { useAppStore } from "../stores/app";
 import { Sun, Moon } from "@vicons/carbon";
 
 const store = useAppStore();
+const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
 </script>
 
 <template>
   <div class="flex items-center justify-between gap-4 w-full">
     <div class="flex items-center gap-2.5 min-w-0">
-      <div
-        class="size-8 rounded-lg bg-en-primary flex items-center justify-center shrink-0"
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
-          fill="none"
-          aria-hidden="true"
-        >
-          <rect x="2" y="9" width="3" height="5" rx="1" fill="#fff" opacity="0.85" />
-          <rect x="6.5" y="5" width="3" height="9" rx="1" fill="#fff" />
-          <rect x="11" y="2" width="3" height="12" rx="1" fill="#fff" opacity="0.7" />
-        </svg>
-      </div>
+      <img
+        :src="logoUrl"
+        alt=""
+        width="32"
+        height="32"
+        class="size-8 shrink-0 rounded-lg shadow-sm"
+      />
       <div class="min-w-0 leading-tight">
         <h1 class="text-base font-semibold text-en-text truncate">
           EverydayNews

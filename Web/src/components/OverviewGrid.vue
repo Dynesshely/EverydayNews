@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { DaySummary, SummaryTopItem } from "../types";
-import { sourceColor, sourceHeatLabel, sourceMeta } from "../utils/sources";
+import { sourceColor, sourceHeatLabel, sourceIcon, sourceMeta } from "../utils/sources";
 import { formatNumber } from "../utils/format";
 
 const props = defineProps<{
@@ -24,6 +24,8 @@ interface Card {
   top: SummaryTopItem[];
   kind: CardKind;
 }
+
+const failedIcons = ref<Set<string>>(new Set())
 
 const RICH_PLATFORMS = new Set([
   "github-trending",
@@ -106,7 +108,18 @@ function secondLine(id: string, item: SummaryTopItem): string {
       class="en-card mb-4 break-inside-avoid rounded-2xl border border-en-border p-4"
     >
       <header class="flex items-center gap-2">
+        <img
+          v-if="!failedIcons.has(card.id)"
+          :src="sourceIcon(card.id)"
+          :alt="card.label"
+          width="20"
+          height="20"
+          loading="lazy"
+          class="size-5 shrink-0 rounded-[5px] object-contain"
+          @error="failedIcons.add(card.id)"
+        />
         <span
+          v-else
           class="w-2 h-2 rounded-full shrink-0"
           :style="{ backgroundColor: card.color }"
         ></span>

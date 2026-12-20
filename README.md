@@ -218,6 +218,8 @@ type NewsItem = BaiduNewsItem | WeiboNewsItem | BilibiliNewsItem
 Web/
 ├── scripts/build-index.py       CSV → JSON 预处理
 ├── public/data/                 生成的数据（不入库）
+├── public/icons/                24 个平台 favicon（速览卡左上角）
+├── public/favicon.svg           品牌 logo / 站点 favicon
 └── src/
     ├── api/loader.ts            带缓存的 JSON 加载器（index/meta sessionStorage）
     ├── stores/app.ts            Pinia：日期 / 分组 / 平台 / 主题 / 数据加载 / URL 恢复 / 请求序号
@@ -227,6 +229,7 @@ Web/
     ├── workers/search.worker.ts Fuse.js 搜索 Worker（分块加载 + 检索）
     ├── components/
     │   ├── AppHeader.vue        品牌头 + 统计 + 主题切换
+    │   ├── AppFooter.vue        页脚（统计、仓库链接、访问计数）
     │   ├── PlatformTabs.vue     分组 tab（全部 / 国内 / 国际）+ 平台下拉
     │   ├── DateNavigator.vue    日期选择（仅开放有数据的日期）+「最新」
     │   ├── SearchPanel.vue      检索面板（范围跟随当前分组/平台）
