@@ -569,7 +569,7 @@ def main():
         json.dump({
             "dateRange": [dates[0], dates[-1]] if dates else ["", ""],
             "totalDays": total_days,
-            "platforms": ["baidu", "weibo", "bilibili"],
+            "platforms": platforms,
             "totalSnapshots": sum(len(v) for v in day_index.values()),
             "totalItems": sum(len(v) for v in search_chunks.values()),
         }, f, ensure_ascii=False)
