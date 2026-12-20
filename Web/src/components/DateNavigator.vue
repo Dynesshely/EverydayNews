@@ -22,6 +22,7 @@ const store = useAppStore()
       }
     }"
     type="date"
+    :input-props="{ 'aria-label': '选择日期' }"
     :is-date-disabled="(ts: number) => {
       const d = new Date(ts)
       const y = d.getFullYear()

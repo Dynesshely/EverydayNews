@@ -57,6 +57,14 @@ function onKeydown(event: KeyboardEvent) {
   else if (event.key === 'ArrowRight') store.stepDate(1)
 }
 
+// 切换日期后回到页面顶部（避免停留在旧的滚动位置）
+watch(
+  () => store.currentDate,
+  () => {
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0 })
+  },
+)
+
 function onPopState() {
   store.hydrateFromQuery(location.search)
   void store.reloadView()
@@ -175,6 +183,10 @@ watch(() => store.themeMode, (mode) => {
     :date-locale="dateZhCN"
   >
     <n-message-provider>
+      <a
+        href="#main-content"
+        class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:text-gray-900 focus:shadow"
+      >跳到主要内容</a>
       <n-layout class="min-h-screen">
         <n-layout-header class="en-header">
           <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center">
@@ -182,7 +194,7 @@ watch(() => store.themeMode, (mode) => {
           </div>
         </n-layout-header>
         <n-layout-content>
-          <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+          <div id="main-content" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
             <section class="space-y-1.5">
               <h2 class="text-2xl font-semibold tracking-tight text-en-text">
                 每日热搜档案

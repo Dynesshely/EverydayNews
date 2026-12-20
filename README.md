@@ -219,22 +219,27 @@ Web/
 ├── scripts/build-index.py       CSV → JSON 预处理
 ├── public/data/                 生成的数据（不入库）
 └── src/
-    ├── api/loader.ts            带缓存的 JSON 加载器
-    ├── stores/app.ts            Pinia：日期 / 平台 / 主题 / 数据加载
-    ├── types/index.ts           NewsItem 等类型定义
+    ├── api/loader.ts            带缓存的 JSON 加载器（index/meta sessionStorage）
+    ├── stores/app.ts            Pinia：日期 / 分组 / 平台 / 主题 / 数据加载 / URL 恢复 / 请求序号
+    ├── types/index.ts           NewsItem、DaySummary 等类型定义
     ├── utils/format.ts          日期、数字、平台名格式化
+    ├── utils/sources.ts         24 个源的注册表（label / group / color / heatLabel）+ 搜索分块键
+    ├── workers/search.worker.ts Fuse.js 搜索 Worker（分块加载 + 检索）
     ├── components/
     │   ├── AppHeader.vue        品牌头 + 统计 + 主题切换
-    │   ├── PlatformTabs.vue     平台切换
-    │   ├── DateNavigator.vue    日期选择（仅开放有数据的日期）
-    │   ├── SearchPanel.vue      Fuse.js 检索面板
-    │   ├── DayView.vue          首页 / 单平台的编排层
+    │   ├── PlatformTabs.vue     分组 tab（全部 / 国内 / 国际）+ 平台下拉
+    │   ├── DateNavigator.vue    日期选择（仅开放有数据的日期）+「最新」
+    │   ├── SearchPanel.vue      检索面板（范围跟随当前分组/平台）
+    │   ├── DayView.vue          速览网格 / 单平台的编排层
+    │   ├── OverviewGrid.vue     「当日速览」网格（每源 top3 卡，读 day-summary.json）
     │   ├── SnapshotTimeline.vue 多快照网格布局
-    │   ├── SnapshotCard.vue     百度和微博的榜单表格（宽度自适应）
+    │   ├── SnapshotCard.vue     榜单表格（宽度自适应，含「趋势」按钮）
     │   ├── BilibiliGrid.vue     B 站封面网格
-    │   ├── TrendChart.vue       排名变化趋势（ECharts）
+    │   ├── TrendChart.vue       排名变化趋势（ECharts，异步组件）
     │   └── ...
     └── assets/main.css          Tailwind 主题变量（亮 / 暗）
+
+> URL 状态：`?date=YYYYMMDD&group=cn|intl&platform=<source id>`，可刷新/分享；键盘 ← → 切换日期。
 ```
 
 | 层 | 选型 |

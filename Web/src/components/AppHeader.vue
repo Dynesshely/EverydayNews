@@ -42,6 +42,7 @@ const store = useAppStore();
         circle
         @click="store.toggleTheme()"
         :title="store.themeMode === 'light' ? '切换暗色模式' : '切换亮色模式'"
+        :aria-label="store.themeMode === 'light' ? '切换暗色模式' : '切换亮色模式'"
       >
         <template #icon>
           <n-icon v-if="store.themeMode === 'light'"><Sun /></n-icon>
