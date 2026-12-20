@@ -281,5 +281,96 @@
     "color": "#7c3aed",
     "heatLabel": "",
     "minRows": 5
+  },
+  "arxiv": {
+    "label": "arXiv 最新",
+    "group": "academic",
+    "color": "#b31b1b",
+    "heatLabel": "",
+    "minRows": 10
+  },
+  "biorxiv": {
+    "label": "bioRxiv 最新",
+    "group": "academic",
+    "color": "#4c8c4a",
+    "heatLabel": "",
+    "minRows": 10
+  },
+  "medrxiv": {
+    "label": "medRxiv 最新",
+    "group": "academic",
+    "color": "#9b3a62",
+    "heatLabel": "",
+    "minRows": 5
+  },
+  "nature": {
+    "label": "Nature 最新",
+    "group": "academic",
+    "color": "#c40000",
+    "heatLabel": "",
+    "minRows": 10
+  },
+  "science": {
+    "label": "Science 最新",
+    "group": "academic",
+    "color": "#1b5aad",
+    "heatLabel": "",
+    "minRows": 10
+  },
+  "pnas": {
+    "label": "PNAS 最新",
+    "group": "academic",
+    "color": "#e0731b",
+    "heatLabel": "",
+    "minRows": 10
+  },
+  "nature-comms": {
+    "label": "Nature Communications",
+    "group": "academic",
+    "color": "#0284c7",
+    "heatLabel": "",
+    "minRows": 5
+  },
+  "elife": {
+    "label": "eLife 最新",
+    "group": "academic",
+    "color": "#1d7a4a",
+    "heatLabel": "",
+    "minRows": 10
+  },
+  "pubmed-trending": {
+    "label": "PubMed Trending",
+    "group": "academic",
+    "color": "#2c5f8a",
+    "heatLabel": "",
+    "minRows": 5
+  },
+  "openalex": {
+    "label": "OpenAlex 高被引",
+    "group": "academic",
+    "color": "#3b82f6",
+    "heatLabel": "被引",
+    "minRows": 10
+  },
+  "crossref": {
+    "label": "Crossref 最新",
+    "group": "academic",
+    "color": "#1f6feb",
+    "heatLabel": "",
+    "minRows": 10
+  },
+  "chinaxiv": {
+    "label": "ChinaXiv 最新",
+    "group": "academic",
+    "color": "#d74e21",
+    "heatLabel": "",
+    "minRows": 10
+  },
+  "ncpssd": {
+    "label": "NCPSSD 最新文献",
+    "group": "academic",
+    "color": "#6d28d9",
+    "heatLabel": "",
+    "minRows": 5
   }
 }

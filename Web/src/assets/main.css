@@ -43,32 +43,6 @@
   --shadow-en-pop: 0 4px 16px rgb(0 0 0 / 0.4);
 }
 
-body {
-  @apply bg-en-bg text-en-text font-sans antialiased;
-}
-
-/* 可复用表面卡片：内容区块统一使用 */
-.en-card {
-  @apply rounded-xl border border-en-border bg-en-surface shadow-en-card;
-}
-
-/* 头部统计等小型信息芯片 */
-.en-chip {
-  @apply inline-flex items-center gap-1 rounded-full border border-en-border
-    bg-en-surface px-2.5 py-0.5 text-xs text-en-text-secondary;
-}
-
-/* 吸顶毛玻璃头部 */
-.en-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background-color: color-mix(in srgb, var(--color-en-surface) 82%, transparent);
-  backdrop-filter: blur(12px) saturate(1.4);
-  -webkit-backdrop-filter: blur(12px) saturate(1.4);
-  border-bottom: 1px solid var(--color-en-border);
-}
-
 /* === Custom scrollbar styles === */
 
 * {

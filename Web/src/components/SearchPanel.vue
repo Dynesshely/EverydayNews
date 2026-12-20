@@ -7,7 +7,10 @@ import { searchChunkKey } from '../utils/sources'
 import { platformLabel } from '../utils/format'
 
 const store = useAppStore()
-const searchQuery = ref('')
+const searchQuery = computed({
+  get: () => store.searchQuery,
+  set: (value: string) => { store.searchQuery = value },
+})
 const searchFuzzy = ref(true)
 const searchResults = ref<SearchEntry[]>([])
 const searching = ref(false)
@@ -36,6 +39,7 @@ const scopeLabel = computed(() => {
   if (store.currentPlatform !== 'all') return platformLabel(store.currentPlatform)
   if (store.currentGroup === 'cn') return `国内平台（${store.visiblePlatformIds.length} 个）`
   if (store.currentGroup === 'intl') return `国际平台（${store.visiblePlatformIds.length} 个）`
+  if (store.currentGroup === 'academic') return `学术平台（${store.visiblePlatformIds.length} 个）`
   return `全部平台（${store.visiblePlatformIds.length} 个）`
 })
 
@@ -89,7 +93,7 @@ function handleResultClick(entry: SearchEntry) {
 </script>
 
 <template>
-  <section class="en-card overflow-hidden">
+  <section class="overflow-hidden rounded-xl border border-en-border bg-en-surface shadow-en-card">
     <div class="px-5 pt-5 pb-4 sm:px-6 sm:pt-6 sm:pb-5">
       <h2 class="text-base font-semibold text-gray-900 dark:text-gray-100">
         热搜档案搜索
@@ -127,8 +131,8 @@ function handleResultClick(entry: SearchEntry) {
             匹配方式
           </span>
           <n-switch v-model:value="searchFuzzy" size="medium">
-            <template #checked>模糊匹配</template>
-            <template #unchecked>精确匹配</template>
+            <template #checked><span class="text-xs font-medium text-white">模糊匹配</span></template>
+            <template #unchecked><span class="text-xs font-medium text-gray-700 dark:text-gray-100">精确匹配</span></template>
           </n-switch>
         </div>
       </div>
