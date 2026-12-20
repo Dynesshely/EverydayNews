@@ -1,13 +1,15 @@
 import { defineStore } from 'pinia'
 import type {
-  IndexData, DayData, Platform, SearchEntry, ThemeMode, MetaInfo,
+  IndexData, DayData, Platform, SearchEntry, ThemeMode, MetaInfo, DaySummary,
 } from '../types'
-import { loadIndex, loadDay, loadMeta } from '../api/loader'
+import { loadIndex, loadDay, loadMeta, loadDaySummary } from '../api/loader'
 import { darkTheme } from 'naive-ui'
-import { allPlatformIds } from '../utils/sources'
 import type { GlobalTheme } from 'naive-ui'
+import { SOURCES, allPlatformIds, sourceMeta } from '../utils/sources'
 
 const THEME_KEY = 'everydaynews-theme'
+
+export type SourceGroup = 'all' | 'cn' | 'intl'
 
 function getSavedTheme(): ThemeMode {
   try {
@@ -22,10 +24,17 @@ export const useAppStore = defineStore('app', {
     index: null as IndexData | null,
     meta: null as MetaInfo | null,
     currentDate: '' as string,
+    /** 当前一级分组：全部 / 国内 / 国际 */
+    currentGroup: 'all' as SourceGroup,
+    /** 'all' = 显示该分组的概览网格；否则 = 单平台 */
     currentPlatform: 'all' as Platform | 'all',
     dayDataList: [] as DayData[],
+    /** 「全部/分组」概览用的 day summary（一次请求） */
+    daySummary: null as DaySummary | null,
     indexLoading: false,
     dataLoading: false,
+    /** 请求序号：防止快速切换日期/平台时旧响应覆盖新状态 */
+    requestSeq: 0,
     searchQuery: '',
     searchResults: [] as SearchEntry[],
     themeMode: getSavedTheme(),
@@ -43,6 +52,11 @@ export const useAppStore = defineStore('app', {
       const dates = this.availableDates
       return dates.length > 0 ? dates[dates.length - 1] : ''
     },
+    /** 当前分组下可见的平台 id */
+    visiblePlatformIds(): string[] {
+      if (this.currentGroup === 'all') return allPlatformIds()
+      return SOURCES.filter(s => s.group === this.currentGroup).map(s => s.id)
+    },
   },
 
   actions: {
@@ -51,56 +65,82 @@ export const useAppStore = defineStore('app', {
       const [index, meta] = await Promise.all([loadIndex(), loadMeta()])
       this.index = index
       this.meta = meta
-      if (!this.currentDate) {
+      if (!this.currentDate || !Object.prototype.hasOwnProperty.call(this.index.days, this.currentDate)) {
         this.currentDate = this.latestDate
       }
       this.indexLoading = false
     },
 
-    async loadCurrentView() {
-      if (!this.currentDate) return
-      if (this.currentPlatform === 'all') {
-        await this.loadAllPlatforms(this.currentDate)
-      } else {
-        await this.loadDayData(this.currentDate, this.currentPlatform)
+    /** 从 URL query 恢复状态（?date=&group=&platform=） */
+    hydrateFromQuery(search: string) {
+      const params = new URLSearchParams(search)
+      const date = params.get('date')
+      const platform = params.get('platform')
+      const group = params.get('group')
+      if (date && /^\d{8}$/.test(date)) this.currentDate = date
+      if (platform && platform !== 'all') {
+        this.currentPlatform = platform
+        const meta = sourceMeta(platform)
+        if (meta) this.currentGroup = meta.group
+      } else if (group === 'cn' || group === 'intl') {
+        this.currentGroup = group
+        this.currentPlatform = 'all'
       }
     },
 
-    async loadDayData(date: string, platform: string) {
-      this.dataLoading = true
-      this.dayDataList = [await loadDay(date, platform)]
-      this.dataLoading = false
+    async loadCurrentView() {
+      await this.reloadView()
     },
 
-    async loadAllPlatforms(date: string) {
+    async reloadView() {
+      if (!this.currentDate) return
+      const token = ++this.requestSeq
       this.dataLoading = true
-      const platforms: Platform[] = allPlatformIds()
-      const results = await Promise.allSettled(
-        platforms.map(p => loadDay(date, p))
-      )
-      this.dayDataList = results
-        .filter((r): r is PromiseFulfilledResult<DayData> => r.status === 'fulfilled')
-        .map(r => r.value)
-      this.dataLoading = false
+      try {
+        if (this.currentPlatform === 'all') {
+          const summary = await loadDaySummary(this.currentDate).catch(() => null)
+          if (token !== this.requestSeq) return
+          this.daySummary = summary
+          this.dayDataList = []
+        } else {
+          const data = await loadDay(this.currentDate, this.currentPlatform)
+          if (token !== this.requestSeq) return
+          this.dayDataList = [data]
+          this.daySummary = null
+        }
+      } finally {
+        if (token === this.requestSeq) this.dataLoading = false
+      }
     },
 
     setDate(date: string) {
+      if (!date) return
       this.currentDate = date
-      if (this.currentPlatform === 'all') {
-        this.loadAllPlatforms(date)
-      } else {
-        this.loadDayData(date, this.currentPlatform)
-      }
+      void this.reloadView()
+    },
+
+    setGroup(group: SourceGroup) {
+      this.currentGroup = group
+      this.currentPlatform = 'all'
+      void this.reloadView()
     },
 
     async setPlatform(platform: Platform | 'all') {
       this.currentPlatform = platform
-      if (!this.currentDate) return
-      if (platform === 'all') {
-        await this.loadAllPlatforms(this.currentDate)
-      } else {
-        await this.loadDayData(this.currentDate, platform)
+      if (platform !== 'all') {
+        const meta = sourceMeta(platform)
+        if (meta) this.currentGroup = meta.group
       }
+      await this.reloadView()
+    },
+
+    stepDate(delta: number) {
+      const dates = this.availableDates
+      if (!dates.length) return
+      let idx = dates.indexOf(this.currentDate)
+      if (idx < 0) idx = dates.length - 1
+      const next = Math.max(0, Math.min(dates.length - 1, idx + delta))
+      if (next !== idx) this.setDate(dates[next])
     },
 
     toggleTheme() {

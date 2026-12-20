@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { useAppStore } from '../stores/app'
-import { loadSearchChunk } from '../api/loader'
 import type { SearchEntry } from '../types'
 import SearchResultItem from './SearchResultItem.vue'
 import { Search } from '@vicons/carbon'
-import Fuse from 'fuse.js'
 import { searchChunkKey } from '../utils/sources'
+import { platformLabel } from '../utils/format'
 
 const store = useAppStore()
 const searchQuery = ref('')
@@ -13,84 +12,75 @@ const searchFuzzy = ref(true)
 const searchResults = ref<SearchEntry[]>([])
 const searching = ref(false)
 
-const fuseInstances = new Map<string, Fuse<SearchEntry>>()
+let requestId = 0
+const worker = new Worker(new URL('../workers/search.worker.ts', import.meta.url), {
+  type: 'module',
+})
 
-async function getFuse(chunkKey: string): Promise<Fuse<SearchEntry>> {
-  if (fuseInstances.has(chunkKey)) return fuseInstances.get(chunkKey)!
-  const data = await loadSearchChunk(chunkKey)
-  const fuse = new Fuse(data, {
-    keys: ['title'],
-    threshold: searchFuzzy.value ? 0.4 : 0.0,
-    distance: 100,
-    minMatchCharLength: 2,
-  })
-  fuseInstances.set(chunkKey, fuse)
-  return fuse
+worker.onmessage = (event: MessageEvent<{ id: number; results: SearchEntry[] }>) => {
+  if (event.data.id !== requestId) return
+  searchResults.value = event.data.results
+  store.searchResults = event.data.results
+  searching.value = false
 }
 
+worker.onerror = () => {
+  searching.value = false
+}
+
+const scopePlatforms = computed<string[]>(() =>
+  store.currentPlatform === 'all' ? store.visiblePlatformIds : [store.currentPlatform],
+)
+
+const scopeLabel = computed(() => {
+  if (store.currentPlatform !== 'all') return platformLabel(store.currentPlatform)
+  if (store.currentGroup === 'cn') return `国内平台（${store.visiblePlatformIds.length} 个）`
+  if (store.currentGroup === 'intl') return `国际平台（${store.visiblePlatformIds.length} 个）`
+  return `全部平台（${store.visiblePlatformIds.length} 个）`
+})
+
 function getChunkKeys(): string[] {
-  // Generate chunk keys for the current platform filter
   if (!store.index) return []
-  const platform = store.currentPlatform
+  const allowed = new Set(scopePlatforms.value)
   const keys = new Set<string>()
   for (const [date, dayPlatforms] of Object.entries(store.index.days)) {
     for (const plat of Object.keys(dayPlatforms)) {
-      if (platform !== 'all' && plat !== platform) continue
+      if (!allowed.has(plat)) continue
       keys.add(searchChunkKey(plat, date))
     }
   }
   return [...keys]
 }
 
-async function doSearch() {
+function doSearch() {
   const q = searchQuery.value.trim()
-  if (!q || q.length < 1) {
+  if (!q) {
     searchResults.value = []
     store.searchResults = []
+    searching.value = false
+    return
+  }
+  const chunkKeys = getChunkKeys()
+  if (!chunkKeys.length) {
+    searchResults.value = []
+    searching.value = false
     return
   }
   searching.value = true
-
-  const chunkKeys = getChunkKeys()
-  const allResults: { entry: SearchEntry; score: number }[] = []
-
-  const batchSize = 3
-  for (let i = 0; i < chunkKeys.length; i += batchSize) {
-    const batch = chunkKeys.slice(i, i + batchSize)
-    const fuseList = await Promise.all(batch.map(k => getFuse(k).catch(() => null)))
-    for (const fuse of fuseList) {
-      if (!fuse) continue
-      const results = fuse.search(q, { limit: 50 })
-      for (const r of results) {
-        allResults.push({ entry: r.item, score: r.score ?? 0 })
-      }
-    }
-  }
-
-  // Sort by date desc, score asc, then rank asc
-  allResults.sort((a, b) =>
-    b.entry.date.localeCompare(a.entry.date) ||
-    a.score - b.score ||
-    a.entry.rank - b.entry.rank,
-  )
-  const top = allResults.slice(0, 200)
-  searchResults.value = top.map(r => r.entry)
-  store.searchResults = searchResults.value
-  searching.value = false
+  requestId += 1
+  worker.postMessage({ id: requestId, query: q, fuzzy: searchFuzzy.value, chunkKeys })
 }
 
 const debouncedSearch = useDebounceFn(doSearch, 300)
 
 watch(searchQuery, () => debouncedSearch())
-watch(() => store.currentPlatform, () => {
-  fuseInstances.clear()
-  if (searchQuery.value.trim()) doSearch()
-})
-
-const emit = defineEmits<{
-  (e: 'showTrend', title: string): void
-  (e: 'navigate', date: string, platform: string): void
-}>()
+watch(searchFuzzy, () => debouncedSearch())
+watch(
+  () => [store.currentPlatform, store.currentGroup],
+  () => {
+    if (searchQuery.value.trim()) doSearch()
+  },
+)
 
 function handleResultClick(entry: SearchEntry) {
   store.setDate(entry.date)
@@ -105,7 +95,14 @@ function handleResultClick(entry: SearchEntry) {
         热搜档案搜索
       </h2>
       <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-        跨平台检索历史热搜标题，点击结果可跳转到对应日期与平台。
+        在<b>当前范围</b>内检索历史热搜标题，点击结果可跳转到对应日期与平台。
+        搜索范围：{{ scopeLabel }}。
+      </p>
+      <p
+        v-if="store.currentPlatform === 'all' && store.visiblePlatformIds.length > 5"
+        class="mt-1 text-xs text-amber-600 dark:text-amber-400"
+      >
+        范围较大时会加载较多索引分块（全部 24 个平台约 120 MB）；想更快可以先用上面的平台选择器选一个平台。
       </p>
 
       <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">

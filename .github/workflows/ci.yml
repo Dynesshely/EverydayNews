@@ -73,6 +73,10 @@ jobs:
         working-directory: Web
         run: pnpm run build
 
+      - name: Check bundle budget
+        working-directory: Web
+        run: node scripts/check-bundle.mjs
+
   workflows:
     name: 工作流静态检查
     runs-on: ubuntu-latest

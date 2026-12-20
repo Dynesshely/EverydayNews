@@ -7,16 +7,70 @@ import PlatformTabs from './components/PlatformTabs.vue'
 import DateNavigator from './components/DateNavigator.vue'
 import SearchPanel from './components/SearchPanel.vue'
 import DayView from './components/DayView.vue'
-import TrendChart from './components/TrendChart.vue'
+import { defineAsyncComponent } from 'vue'
+
+const TrendChart = defineAsyncComponent(() => import('./components/TrendChart.vue'))
 
 const store = useAppStore()
+store.hydrateFromQuery(location.search)
 store.loadIndex().then(() => store.loadCurrentView())
 
-const trendRef = ref<InstanceType<typeof TrendChart> | null>(null)
+const trendRef = ref<{ showTrend: (title: string, platform?: string) => void } | null>(null)
+const trendVisible = ref(false)
 
-function handleShowTrend(title: string) {
-  trendRef.value?.showTrend(title)
+async function handleShowTrend(title: string, platform?: string) {
+  trendVisible.value = true
+  // 异步组件首次点击时 chunk 还没下来：等它挂载完再调用 showTrend
+  await import('./components/TrendChart.vue')
+  await nextTick()
+  let guard = 0
+  while (!trendRef.value && guard++ < 20) await nextTick()
+  trendRef.value?.showTrend(title, platform)
 }
+
+// --- URL 状态：?date=YYYYMMDD&group=cn|intl&platform=<source id> ---
+function writeUrlState() {
+  const params = new URLSearchParams(location.search)
+  if (store.currentDate) params.set('date', store.currentDate)
+  if (store.currentPlatform !== 'all') {
+    params.set('platform', store.currentPlatform)
+    params.delete('group')
+  } else {
+    params.delete('platform')
+    if (store.currentGroup !== 'all') params.set('group', store.currentGroup)
+    else params.delete('group')
+  }
+  const qs = params.toString()
+  history.replaceState(null, '', qs ? `${location.pathname}?${qs}${location.hash}` : location.pathname + location.hash)
+}
+
+watch(
+  () => [store.currentDate, store.currentGroup, store.currentPlatform],
+  () => writeUrlState(),
+)
+
+// --- 键盘快捷键与 popstate ---
+function onKeydown(event: KeyboardEvent) {
+  const el = event.target as HTMLElement | null
+  if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return
+  if (event.key === 'ArrowLeft') store.stepDate(-1)
+  else if (event.key === 'ArrowRight') store.stepDate(1)
+}
+
+function onPopState() {
+  store.hydrateFromQuery(location.search)
+  void store.reloadView()
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+  window.addEventListener('popstate', onPopState)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('popstate', onPopState)
+})
 
 // Naive UI 主题覆盖，与 main.css 中的 en-* 设计变量保持一致
 const themeOverrides = computed<GlobalThemeOverrides>(() => {
@@ -134,7 +188,7 @@ watch(() => store.themeMode, (mode) => {
                 每日热搜档案
               </h2>
               <p class="text-sm text-en-text-secondary">
-                收录百度、微博、B站每日热搜快照，可按日期与平台浏览，支持标题检索与趋势回看。
+                收录 {{ store.meta?.platforms?.length ?? 24 }} 个平台 · {{ store.meta?.totalDays ?? '…' }} 天 · {{ (store.meta?.totalItems ?? 0).toLocaleString('zh-CN') }} 条快照，可按日期与平台浏览，支持标题检索与趋势回看。
               </p>
             </section>
 
@@ -150,7 +204,7 @@ watch(() => store.themeMode, (mode) => {
             <SearchPanel />
 
             <DayView @show-trend="handleShowTrend" />
-            <TrendChart ref="trendRef" />
+            <TrendChart v-if="trendVisible" ref="trendRef" />
           </div>
         </n-layout-content>
       </n-layout>

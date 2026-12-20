@@ -1,4 +1,4 @@
-import type { IndexData, DayData, SearchEntry, MetaInfo } from '../types'
+import type { IndexData, DayData, SearchEntry, MetaInfo, DaySummary } from '../types'
 
 const cache = new Map<string, unknown>()
 
@@ -13,12 +13,37 @@ export async function fetchJSON<T>(path: string): Promise<T> {
 
 const DATA_BASE = import.meta.env.BASE_URL + 'data/'
 
+function sessionGet<T>(key: string): T | null {
+  try {
+    const raw = sessionStorage.getItem(key)
+    return raw ? (JSON.parse(raw) as T) : null
+  } catch {
+    return null
+  }
+}
+
+function sessionSet(key: string, value: unknown) {
+  try {
+    sessionStorage.setItem(key, JSON.stringify(value))
+  } catch { /* ignore quota errors */ }
+}
+
 export function loadIndex(): Promise<IndexData> {
-  return fetchJSON<IndexData>(DATA_BASE + 'index.json')
+  const key = 'everydaynews:index'
+  const cached = sessionGet<IndexData>(key)
+  if (cached) return Promise.resolve(cached)
+  return fetchJSON<IndexData>(DATA_BASE + 'index.json').then(d => { sessionSet(key, d); return d })
 }
 
 export function loadMeta(): Promise<MetaInfo> {
-  return fetchJSON<MetaInfo>(DATA_BASE + 'meta.json')
+  const key = 'everydaynews:meta'
+  const cached = sessionGet<MetaInfo>(key)
+  if (cached) return Promise.resolve(cached)
+  return fetchJSON<MetaInfo>(DATA_BASE + 'meta.json').then(d => { sessionSet(key, d); return d })
+}
+
+export function loadDaySummary(date: string): Promise<DaySummary> {
+  return fetchJSON<DaySummary>(`${DATA_BASE}day/${date}-summary.json`)
 }
 
 export function loadDay(date: string, platform: string): Promise<DayData> {

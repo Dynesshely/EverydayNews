@@ -4,6 +4,10 @@ import SnapshotCard from "./SnapshotCard.vue";
 import BilibiliGrid from "./BilibiliGrid.vue";
 import { Time } from "@vicons/carbon";
 
+const emit = defineEmits<{
+  (e: "showTrend", title: string, platform: string): void;
+}>();
+
 const p = defineProps<{
   dayData: DayData;
   limit?: number;
@@ -85,6 +89,7 @@ const timelineClass = computed(() => {
           :items="snapshot.items"
           :platform="p.dayData.platform"
           :limit="p.limit"
+          @trend="(title: string) => emit('showTrend', title, p.dayData.platform)"
         />
         <BilibiliGrid
           v-else

@@ -11,6 +11,8 @@ export interface MetaInfo {
   dateRange: [string, string]
   totalDays: number
   platforms: string[]
+  totalSnapshots?: number
+  totalItems?: number
 }
 
 // === Per-day snapshots ===
@@ -86,6 +88,27 @@ export interface GenericNewsItem {
 }
 
 export type NewsItem = BaiduNewsItem | WeiboNewsItem | BilibiliNewsItem | GenericNewsItem
+
+// === Overview summary (day/{date}-summary.json) ===
+
+export interface SummaryTopItem {
+  rank: number
+  title: string
+  url: string
+  heat?: number
+}
+
+export interface PlatformSummary {
+  snapshots: number
+  count: number
+  minutes: number | null
+  top: SummaryTopItem[]
+}
+
+export interface DaySummary {
+  date: string
+  platforms: Record<string, PlatformSummary>
+}
 
 // === Search ===
 
