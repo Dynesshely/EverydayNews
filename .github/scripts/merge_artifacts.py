@@ -32,6 +32,11 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+# Windows runner 的默认控制台编码是 cp1252，直接 print 中文会 UnicodeEncodeError。
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8")
+
 TZ_CN = timezone(timedelta(hours=8))
 
 # 文件名：<标题>.<当天分钟数>.csv，例如「百度热搜榜.494.csv」

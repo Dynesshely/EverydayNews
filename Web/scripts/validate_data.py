@@ -18,6 +18,11 @@ import json
 import sys
 from pathlib import Path
 
+# Windows runner 的默认控制台编码是 cp1252，直接 print 中文会 UnicodeEncodeError。
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8")
+
 # Web/ 目录（本文件位于 Web/scripts/）
 WEB_ROOT = Path(__file__).resolve().parent.parent
 BUILD_INDEX = WEB_ROOT / "scripts" / "build-index.py"
