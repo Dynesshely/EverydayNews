@@ -67,6 +67,16 @@ function isDisabled(ts: number) {
     <img :src="logoUrl" alt="" width="24" height="24" class="size-6 shrink-0 rounded-md shadow-sm" />
     <span class="hidden shrink-0 text-sm font-semibold text-en-text xl:block">EverydayNews</span>
 
+    <!-- 统计 chips 在展开态保留 -->
+    <div v-if="store.meta" class="hidden shrink-0 items-center gap-2 lg:flex">
+      <span class="inline-flex items-center gap-1 rounded-full border border-en-border bg-en-surface px-2.5 py-0.5 text-xs text-en-text-secondary">
+        {{ store.meta.dateRange[0] }} ~ {{ store.meta.dateRange[1] }}
+      </span>
+      <span class="inline-flex items-center gap-1 rounded-full border border-en-border bg-en-surface px-2.5 py-0.5 text-xs text-en-text-secondary">
+        {{ store.meta.totalDays }} 天
+      </span>
+    </div>
+
     <!-- 桌面：同一行内的紧凑工具条 -->
     <div class="hidden min-w-0 shrink-0 items-center gap-2 md:flex lg:gap-3">
       <div

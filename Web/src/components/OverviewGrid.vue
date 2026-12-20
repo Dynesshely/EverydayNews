@@ -226,7 +226,7 @@ function secondLine(id: string, item: SummaryTopItem): string {
         <!-- PNG alpha 遮罩主体（PTT），颜色跟随主题 -->
         <span
           v-else-if="MASKED_ICONS.has(card.id)"
-          class="icon-mask inline-block size-5 shrink-0 bg-gray-800 dark:bg-gray-100"
+          class="inline-block size-5 shrink-0 bg-gray-800 dark:bg-gray-100 [mask-size:contain] [mask-repeat:no-repeat] [mask-position:center] [-webkit-mask-size:contain] [-webkit-mask-repeat:no-repeat] [-webkit-mask-position:center]"
           :style="maskStyle(card.id)"
           aria-hidden="true"
         ></span>

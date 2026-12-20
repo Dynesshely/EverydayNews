@@ -43,10 +43,6 @@
   --shadow-en-pop: 0 4px 16px rgb(0 0 0 / 0.4);
 }
 
-body {
-  @apply bg-en-bg text-en-text font-sans antialiased;
-}
-
 /* === Custom scrollbar styles === */
 
 * {

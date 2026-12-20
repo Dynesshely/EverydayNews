@@ -185,7 +185,7 @@ const emit = defineEmits<{
 
 <template>
   <div v-if="trendTitle" class="mt-8">
-    <n-card size="small" class="trend-card shadow-sm">
+    <n-card size="small" class="[--n-border-radius:16px] shadow-sm">
       <template #header>
         <div class="flex items-center justify-between gap-3">
           <div class="min-w-0">
@@ -217,9 +217,3 @@ const emit = defineEmits<{
     </n-card>
   </div>
 </template>
-
-<style scoped>
-.trend-card {
-  --n-border-radius: 16px;
-}
-</style>
