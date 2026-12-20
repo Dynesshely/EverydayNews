@@ -64,9 +64,27 @@ body {
   top: 0;
   z-index: 20;
   background-color: color-mix(in srgb, var(--color-en-surface) 82%, transparent);
-  backdrop-filter: blur(12px) saturate(1.4);
-  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.5);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
   border-bottom: 1px solid var(--color-en-border);
+  transition:
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* 滚动后工具箱展开：加大背景不透明度与模糊，保证小字号控件在内容之上可读 */
+.en-header.is-docked {
+  background-color: color-mix(in srgb, var(--color-en-surface) 97%, transparent);
+  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow: 0 10px 24px -18px rgb(15 23 42 / 0.45);
+}
+
+/* 不支持 backdrop-filter 时退回接近实色，避免文字叠在内容上看不清 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .en-header {
+    background-color: var(--color-en-surface);
+  }
 }
 
 /* === Custom scrollbar styles === */
