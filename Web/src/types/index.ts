@@ -111,6 +111,20 @@ export interface SummaryTopItem {
   price?: number | null
   author?: string
   praise?: number
+  source?: string
+  abstract?: string
+  likes?: number
+  node?: string
+  artists?: string
+  album?: string
+  rating?: string
+  hint?: string
+  replies?: number
+  interactions?: string
+  brief?: string
+  singer?: string
+  hotRank?: number
+  code?: string
 }
 
 export interface PlatformSummary {

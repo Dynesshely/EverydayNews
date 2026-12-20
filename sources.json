@@ -51,6 +51,118 @@
     "heatLabel": "阅读",
     "minRows": 10
   },
+  "tencent-news": {
+    "label": "腾讯新闻热榜",
+    "group": "cn",
+    "color": "#0052d9",
+    "heatLabel": "",
+    "minRows": 20
+  },
+  "netease-news": {
+    "label": "网易新闻热榜",
+    "group": "cn",
+    "color": "#d33a31",
+    "heatLabel": "",
+    "minRows": 20
+  },
+  "tieba": {
+    "label": "贴吧热议",
+    "group": "cn",
+    "color": "#3385ff",
+    "heatLabel": "讨论",
+    "minRows": 10
+  },
+  "juejin": {
+    "label": "掘金热榜",
+    "group": "cn",
+    "color": "#1e80ff",
+    "heatLabel": "浏览",
+    "minRows": 20
+  },
+  "v2ex": {
+    "label": "V2EX 热帖",
+    "group": "cn",
+    "color": "#778087",
+    "heatLabel": "回复",
+    "minRows": 5
+  },
+  "eastmoney": {
+    "label": "东方财富人气榜",
+    "group": "cn",
+    "color": "#e60012",
+    "heatLabel": "",
+    "minRows": 10
+  },
+  "netease-music": {
+    "label": "网易云音乐飙升榜",
+    "group": "cn",
+    "color": "#c20c0c",
+    "heatLabel": "热度",
+    "minRows": 20
+  },
+  "bilibili-ranking": {
+    "label": "B站全站排行榜",
+    "group": "cn",
+    "color": "#fb7299",
+    "heatLabel": "播放",
+    "minRows": 20
+  },
+  "douban-movie": {
+    "label": "豆瓣热门电影",
+    "group": "cn",
+    "color": "#00b51d",
+    "heatLabel": "评分",
+    "minRows": 5
+  },
+  "zhihu-daily": {
+    "label": "知乎日报",
+    "group": "cn",
+    "color": "#056de8",
+    "heatLabel": "",
+    "minRows": 3
+  },
+  "qq-music": {
+    "label": "QQ音乐热歌榜",
+    "group": "cn",
+    "color": "#31c27c",
+    "heatLabel": "",
+    "minRows": 20
+  },
+  "hupu": {
+    "label": "虎扑热帖",
+    "group": "cn",
+    "color": "#c60100",
+    "heatLabel": "亮",
+    "minRows": 10
+  },
+  "smzdm": {
+    "label": "什么值得买",
+    "group": "cn",
+    "color": "#f24848",
+    "heatLabel": "",
+    "minRows": 10
+  },
+  "ithome": {
+    "label": "IT之家",
+    "group": "cn",
+    "color": "#ff6600",
+    "heatLabel": "",
+    "minRows": 5
+  },
+  "thepaper": {
+    "label": "澎湃新闻",
+    "group": "cn",
+    "color": "#1e4b8c",
+    "heatLabel": "点赞",
+    "minRows": 10
+  },
+  "cls": {
+    "label": "财联社",
+    "group": "cn",
+    "color": "#d22c2c",
+    "heatLabel": "阅读",
+    "minRows": 5
+  },
   "hackernews": {
     "label": "Hacker News",
     "group": "intl",

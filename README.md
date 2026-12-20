@@ -148,7 +148,7 @@ CSV      Git        JSON        SPA
 
 2026-12 起新增（统一由 `Fetchers/fetch_more_sources.py` 抓取，CSV 列为 `rank,title,url,heat,extra`，源元数据在仓库根 `sources.json`）：
 
-- 国内：知乎热榜、今日头条热榜、B 站热搜词、36Kr 热榜
+- 国内：知乎热榜、今日头条热榜、B 站热搜词、36Kr 热榜、腾讯新闻热榜、网易新闻热榜、贴吧热议、掘金热榜、V2EX 热帖、东方财富人气榜、网易云音乐飙升榜、B 站全站排行榜、豆瓣热门电影、知乎日报、QQ 音乐热歌榜、虎扑热帖、什么值得买、IT之家、澎湃新闻、财联社
 - 国际（`News/INTL/`）：Hacker News、Google Trends、Wikipedia、GitHub Trending、Bluesky、Mastodon、Lobsters、Stack Overflow、DEV Community、HF Daily Papers、Apple 榜单、Steam 热销、Netflix Top 10、Yahoo! Japan、Google News、PTT 热门看板、Yahoo 奇摩新闻
 
 **2. 归档（`News/CN/`）**

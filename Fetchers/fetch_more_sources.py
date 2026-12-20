@@ -560,6 +560,414 @@ def fetch_yahoo_taiwan() -> list[dict]:
     return items
 
 
+# ---------------------------------------------------------------- 第二批国内
+
+
+def fetch_tencent_news() -> list[dict]:
+    data = get_json("https://r.inews.qq.com/gw/event/hot_ranking_list?page_size=50")
+    newslist = (data.get("idlist") or [{}])[0].get("newslist") or []
+    items = []
+    for entry in newslist:
+        title = (entry.get("title") or "").strip()
+        url = (entry.get("url") or entry.get("surl") or "").strip()
+        if not title or not url:
+            continue  # 置顶 TIP 等没有链接的条目
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": url,
+                "extra": {"source": "腾讯新闻"},
+            }
+        )
+    return items[:50]
+
+
+def fetch_netease_news() -> list[dict]:
+    data = get_json("https://m.163.com/fe/api/hot/news/flow")
+    items = []
+    for entry in (data.get("data") or {}).get("list", []):
+        title = (entry.get("title") or "").strip()
+        url = (entry.get("url") or "").strip()
+        if not title or not url:
+            continue
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": url,
+                "extra": {"source": entry.get("source") or ""},
+            }
+        )
+    return items[:100]
+
+
+def fetch_tieba() -> list[dict]:
+    data = get_json("https://tieba.baidu.com/hottopic/browse/topicList")
+    topics = ((data.get("data") or {}).get("bang_topic") or {}).get("topic_list") or []
+    items = []
+    for entry in topics:
+        title = (entry.get("topic_name") or "").strip()
+        if not title:
+            continue
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": entry.get("topic_url") or "",
+                "heat": int(entry.get("discuss_num") or 0),
+                "extra": {
+                    "abstract": (entry.get("topic_desc") or "")[:300],
+                    "contentNum": entry.get("content_num") or 0,
+                    "tag": entry.get("tag"),
+                },
+            }
+        )
+    return items
+
+
+def fetch_juejin() -> list[dict]:
+    data = get_json(
+        "https://api.juejin.cn/content_api/v1/content/article_rank?category_id=1&type=hot&count=50"
+    )
+    items = []
+    for entry in data.get("data", []):
+        content = entry.get("content") or {}
+        counter = entry.get("content_counter") or {}
+        author = entry.get("author") or {}
+        title = (content.get("title") or "").strip()
+        cid = content.get("content_id")
+        if not title or not cid:
+            continue
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": f"https://juejin.cn/post/{cid}",
+                "heat": int(counter.get("view") or 0),
+                "extra": {
+                    "likes": counter.get("like") or 0,
+                    "comments": counter.get("comment_count") or 0,
+                    "author": author.get("name") or "",
+                    "hotRank": counter.get("hot_rank") or 0,
+                },
+            }
+        )
+    return items
+
+
+def fetch_v2ex() -> list[dict]:
+    data = get_json("https://www.v2ex.com/api/topics/hot.json")
+    items = []
+    for entry in data:
+        title = (entry.get("title") or "").strip()
+        if not title:
+            continue
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": entry.get("url") or "",
+                "heat": int(entry.get("replies") or 0),
+                "extra": {
+                    "node": (entry.get("node") or {}).get("name") or "",
+                    "author": (entry.get("member") or {}).get("username") or "",
+                    "excerpt": strip_tags(entry.get("content") or "")[:200],
+                },
+            }
+        )
+    return items
+
+
+def fetch_eastmoney() -> list[dict]:
+    payload = {
+        "appId": "appId01",
+        "globalId": "786e4c21-70dc-435a-93bb-38",
+        "marketType": "",
+        "pageNo": 1,
+        "pageSize": 30,
+    }
+    data = get_json(
+        "https://emappdata.eastmoney.com/stockrank/getAllCurrentList",
+        headers={"Content-Type": "application/json"},
+        data=json.dumps(payload).encode(),
+    )
+    rows = data.get("data") or []
+
+    # 人气榜只给代码，再批量补一次名称
+    secids = []
+    for row in rows:
+        sc = (row.get("sc") or "").upper()
+        secids.append(("1." if sc.startswith("SH") else "0.") + sc[2:])
+    names: dict[str, str] = {}
+    try:
+        quote = get_json(
+            "https://push2.eastmoney.com/api/qt/ulist.np/get?secids="
+            + ",".join(secids)
+            + "&fields=f12,f14&fltt=2"
+        )
+        for entry in (quote.get("data") or {}).get("diff", []):
+            names[str(entry.get("f12"))] = entry.get("f14") or ""
+    except Exception:
+        names = {}
+
+    items = []
+    for row in rows:
+        sc = (row.get("sc") or "").upper()
+        code = sc[2:]
+        if not code:
+            continue
+        name = names.get(code) or code
+        items.append(
+            {
+                "rank": int(row.get("rk") or len(items) + 1),
+                "title": name,
+                "url": f"https://quote.eastmoney.com/{sc.lower()}.html",
+                "extra": {"code": code},
+            }
+        )
+    return items
+
+
+def fetch_netease_music() -> list[dict]:
+    data = get_json("https://music.163.com/api/playlist/detail?id=19723756")
+    tracks = (data.get("result") or {}).get("tracks", [])
+    items = []
+    for entry in tracks:
+        title = (entry.get("name") or "").strip()
+        if not title:
+            continue
+        artists = "/".join(a.get("name", "") for a in entry.get("artists") or [])
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": f"https://music.163.com/song?id={entry.get('id')}",
+                "heat": int(entry.get("popularity") or 0),
+                "extra": {
+                    "artists": artists,
+                    "album": (entry.get("album") or {}).get("name") or "",
+                },
+            }
+        )
+        if len(items) >= 100:
+            break
+    return items
+
+
+def fetch_bilibili_ranking() -> list[dict]:
+    data = get_json("https://api.bilibili.com/x/web-interface/ranking/v2?rid=0&type=all")
+    entries = (data.get("data") or {}).get("list", [])
+    items = []
+    for entry in entries:
+        stat = entry.get("stat") or {}
+        title = (entry.get("title") or "").strip()
+        bvid = entry.get("bvid") or ""
+        if not title or not bvid:
+            continue
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": f"https://www.bilibili.com/video/{bvid}",
+                "heat": int(stat.get("view") or 0),
+                "extra": {
+                    "image": (entry.get("pic") or "").replace("http://", "https://"),
+                    "nickname": (entry.get("owner") or {}).get("name") or "",
+                    "views": stat.get("view") or 0,
+                    "comments": stat.get("reply") or 0,
+                    "likes": stat.get("like") or 0,
+                },
+            }
+        )
+    return items
+
+
+def fetch_douban_movie() -> list[dict]:
+    url = (
+        "https://movie.douban.com/j/search_subjects?type=movie&tag="
+        + urllib.parse.quote("热门")
+        + "&sort=recommend&page_limit=20&page_start=0"
+    )
+    data = get_json(url)
+    items = []
+    for entry in data.get("subjects", []):
+        title = (entry.get("title") or "").strip()
+        if not title:
+            continue
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": entry.get("url") or "",
+                "extra": {
+                    "rating": entry.get("rate") or "",
+                    "image": entry.get("cover") or "",
+                },
+            }
+        )
+    return items
+
+
+def fetch_zhihu_daily() -> list[dict]:
+    data = get_json("https://news-at.zhihu.com/api/4/news/latest")
+    entries = list(data.get("stories") or []) + list(data.get("top_stories") or [])
+    seen = set()
+    items = []
+    for entry in entries:
+        title = (entry.get("title") or "").strip()
+        story_id = entry.get("id")
+        if not title or story_id is None or story_id in seen:
+            continue
+        seen.add(story_id)
+        images = entry.get("images") or []
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": entry.get("url") or f"https://daily.zhihu.com/story/{story_id}",
+                "extra": {
+                    "hint": entry.get("hint") or "",
+                    "image": images[0] if images else "",
+                },
+            }
+        )
+    return items
+
+
+def fetch_qq_music() -> list[dict]:
+    data = get_json(
+        "https://c.y.qq.com/v8/fcg-bin/fcg_v8_toplist_cp.fcg?topid=26&format=json&num=100"
+    )
+    items = []
+    for entry in data.get("songlist", []):
+        song = entry.get("data") or {}
+        title = (song.get("songname") or "").strip()
+        if not title:
+            continue
+        singers = "/".join(s.get("name", "") for s in song.get("singer") or [])
+        mid = song.get("mid") or song.get("songmid") or ""
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": f"https://y.qq.com/n/ryqq/songDetail/{mid}" if mid else "",
+                "extra": {"singer": singers, "album": song.get("albumname") or ""},
+            }
+        )
+        if len(items) >= 100:
+            break
+    return items
+
+
+def fetch_hupu() -> list[dict]:
+    page = http_get("https://bbs.hupu.com/all-gambia").decode("utf-8", "replace")
+    blocks = page.split('<div class="list-item-wrap">')[1:]
+    items = []
+    for block in blocks:
+        match = re.search(
+            r'href="/(\d+)\.html"[^>]*>.*?<span class="t-title">(.*?)</span>', block, re.S
+        )
+        if not match:
+            continue
+        title = html.unescape(strip_tags(match.group(2))).strip()
+        if not title:
+            continue
+        lights = re.search(r'<span class="t-lights">([\d,]+)亮</span>', block)
+        replies = re.search(r'<span class="t-replies">([\d,]+)回复</span>', block)
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": f"https://bbs.hupu.com/{match.group(1)}.html",
+                "heat": int(lights.group(1).replace(",", "")) if lights else 0,
+                "extra": {"replies": int(replies.group(1).replace(",", "")) if replies else 0},
+            }
+        )
+    return items[:50]
+
+
+def fetch_smzdm() -> list[dict]:
+    page = http_get("https://post.smzdm.com/hot_1/").decode("utf-8", "replace")
+    chunks = re.findall(r'onclick="([^"]*article_title[^"]*)"', page)
+    items = []
+    seen = set()
+    for chunk in chunks:
+        title_match = re.search(r"'article_title':'([^']+)'", chunk)
+        link_match = re.search(r"'jump_link':'([^']+)'", chunk)
+        if not title_match or not link_match:
+            continue
+        title = html.unescape(title_match.group(1)).strip()
+        link = link_match.group(1).strip()
+        if not title or not link or link in seen:
+            continue
+        seen.add(link)
+        items.append({"rank": len(items) + 1, "title": title, "url": link, "extra": {}})
+    return items[:50]
+
+
+def fetch_ithome() -> list[dict]:
+    page = http_get("https://www.ithome.com/").decode("utf-8", "replace")
+    block_match = re.search(r'<ul class="bd order sel" id="d-1">(.*?)</ul>', page, re.S)
+    if not block_match:
+        raise RuntimeError("ithome ranking block not found")
+    pairs = re.findall(r'<li><a title="([^"]+)"[^>]*href="([^"]+)"', block_match.group(1))
+    items = []
+    for title, link in pairs:
+        title = html.unescape(title).strip()
+        if title:
+            items.append({"rank": len(items) + 1, "title": title, "url": link, "extra": {}})
+    return items
+
+
+def fetch_thepaper() -> list[dict]:
+    data = get_json("https://cache.thepaper.cn/contentapi/wwwIndex/rightSidebar")
+    entries = (data.get("data") or {}).get("hotNews", [])
+    items = []
+    for entry in entries:
+        title = (entry.get("name") or "").strip()
+        cid = entry.get("contId") or ""
+        if not title or not cid:
+            continue
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": entry.get("link") or f"https://www.thepaper.cn/newsDetail_forward_{cid}",
+                "heat": int(entry.get("praiseTimes") or 0),
+                "extra": {"interactions": entry.get("interactionNum") or "0"},
+            }
+        )
+    return items
+
+
+def fetch_cls() -> list[dict]:
+    page = http_get("https://www.cls.cn/").decode("utf-8", "replace")
+    match = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', page, re.S)
+    if not match:
+        raise RuntimeError("cls NEXT_DATA not found")
+    data = json.loads(match.group(1))
+    entries = data["props"]["pageProps"].get("hotArticleData", [])
+    items = []
+    for entry in entries:
+        title = (entry.get("title") or "").strip()
+        if not title:
+            continue
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": f"https://www.cls.cn/detail/{entry.get('id')}",
+                "heat": int(entry.get("readNum") or 0),
+                "extra": {
+                    "brief": (entry.get("brief") or "").replace("\n", " ")[:200],
+                    "author": entry.get("author") or "",
+                },
+            }
+        )
+    return items
+
+
 ADAPTERS = {
     "zhihu": ("CN", fetch_zhihu),
     "toutiao": ("CN", fetch_toutiao),
@@ -582,6 +990,22 @@ ADAPTERS = {
     "google-news": ("INTL", fetch_google_news),
     "ptt": ("INTL", fetch_ptt),
     "yahoo-taiwan": ("INTL", fetch_yahoo_taiwan),
+    "tencent-news": ("CN", fetch_tencent_news),
+    "netease-news": ("CN", fetch_netease_news),
+    "tieba": ("CN", fetch_tieba),
+    "juejin": ("CN", fetch_juejin),
+    "v2ex": ("CN", fetch_v2ex),
+    "eastmoney": ("CN", fetch_eastmoney),
+    "netease-music": ("CN", fetch_netease_music),
+    "bilibili-ranking": ("CN", fetch_bilibili_ranking),
+    "douban-movie": ("CN", fetch_douban_movie),
+    "zhihu-daily": ("CN", fetch_zhihu_daily),
+    "qq-music": ("CN", fetch_qq_music),
+    "hupu": ("CN", fetch_hupu),
+    "smzdm": ("CN", fetch_smzdm),
+    "ithome": ("CN", fetch_ithome),
+    "thepaper": ("CN", fetch_thepaper),
+    "cls": ("CN", fetch_cls),
 }
 
 
