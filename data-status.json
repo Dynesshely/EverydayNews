@@ -1,9 +1,30 @@
 {
-  "lastCaptureAt": "2026-12-20T16:36:00+08:00",
+  "lastCaptureAt": "2026-12-20T17:14:00+08:00",
   "lastDate": "20261220",
   "lastMinutes": {
-    "baidu": 995,
-    "bilibili": 995,
-    "weibo": 996
+    "36kr": 1032,
+    "apple-charts": 1032,
+    "baidu": 1032,
+    "bilibili": 1032,
+    "bilibili-hotword": 1032,
+    "bluesky": 1032,
+    "devto": 1032,
+    "github-trending": 1032,
+    "google-news": 1032,
+    "google-trends": 1032,
+    "hackernews": 1032,
+    "huggingface": 1032,
+    "lobsters": 1032,
+    "mastodon": 1032,
+    "netflix": 1032,
+    "ptt": 1032,
+    "stackoverflow": 1032,
+    "steam": 1032,
+    "toutiao": 1032,
+    "weibo": 1034,
+    "wikipedia": 1032,
+    "yahoo-japan": 1032,
+    "yahoo-taiwan": 1032,
+    "zhihu": 1032
   }
 }
