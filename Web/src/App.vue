@@ -12,6 +12,8 @@ import AppFooter from './components/AppFooter.vue'
 import { defineAsyncComponent } from 'vue'
 
 const TrendChart = defineAsyncComponent(() => import('./components/TrendChart.vue'))
+const ShareFab = defineAsyncComponent(() => import('./components/ShareFab.vue'))
+const ShareDialog = defineAsyncComponent(() => import('./components/ShareDialog.vue'))
 
 const store = useAppStore()
 store.hydrateFromQuery(location.search)
@@ -257,6 +259,8 @@ watch(() => store.themeMode, (mode) => {
 
             <DayView @show-trend="handleShowTrend" />
             <AppFooter />
+            <ShareFab />
+            <ShareDialog />
             <TrendChart v-if="trendVisible" ref="trendRef" />
           </div>
         </div>
