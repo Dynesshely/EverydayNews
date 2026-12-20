@@ -30,7 +30,7 @@ jobs:
 
       - name: Collect snapshot
         id: collect
-        run: python .github/scripts/collect_snapshot.py --news-root News/CN --staging artifact-staging
+        run: python .github/scripts/collect_snapshot.py --news-root News/CN --staging artifact-staging --platform baidu
 
       - name: Validate snapshot
         run: python Web/scripts/validate_data.py --news-dir "${{ steps.collect.outputs.dir }}"
@@ -42,4 +42,3 @@ jobs:
           path: artifact-staging
           if-no-files-found: error
           retention-days: 1
-
