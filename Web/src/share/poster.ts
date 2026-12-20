@@ -161,6 +161,9 @@ export async function shareElement(target: HTMLElement, meta: ShareMeta): Promis
       pixelRatio: meta.layout === 'card' ? 2 : 1.25,
       cacheBust: false,
       backgroundColor: palette.page,
+      // 关键：海报节点为了不闪屏放在 left:-100000px，html-to-image 会照抄计算样式；
+      // 这里把克隆根节点拉回 (0,0) 正常流，否则画布上只有背景色（全黑/全白）
+      style: { position: 'static', left: '0', top: '0' },
       imagePlaceholder:
         'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
     })
