@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { DaySummary, SummaryTopItem } from "../types";
-import { sourceColor, sourceHeatLabel, sourceIcon, sourceIconMask, sourceMeta } from "../utils/sources";
-import { BILIBILI_ICONS, MASKED_ICONS, PLATFORM_MARKS } from "../utils/platformMarks";
+import { sourceColor, sourceHeatLabel, sourceIcon, sourceIconMask, sourceIconPath, sourceMeta } from "../utils/sources";
+import { BILIBILI_ICONS, MASKED_ICONS, PLATFORM_MARKS, THEME_ICONS } from "../utils/platformMarks";
 import { formatNumber } from "../utils/format";
 
 const props = defineProps<{
@@ -204,7 +204,26 @@ function secondLine(id: string, item: SummaryTopItem): string {
         >
           <path :d="PLATFORM_MARKS[card.id].path" />
         </svg>
-        <!-- PNG alpha 遮罩主体（澎湃 / PTT），颜色跟随主题 -->
+        <!-- 深浅两套图（澎湃 / PNAS） -->
+        <span
+          v-else-if="THEME_ICONS[card.id]"
+          class="shrink-0"
+          :class="THEME_ICONS[card.id].size"
+        >
+          <img
+            :src="sourceIconPath(THEME_ICONS[card.id].light)"
+            :alt="card.label"
+            loading="lazy"
+            class="size-full rounded-[5px] object-contain dark:hidden"
+          />
+          <img
+            :src="sourceIconPath(THEME_ICONS[card.id].dark)"
+            :alt="card.label"
+            loading="lazy"
+            class="hidden size-full rounded-[5px] object-contain dark:block"
+          />
+        </span>
+        <!-- PNG alpha 遮罩主体（PTT），颜色跟随主题 -->
         <span
           v-else-if="MASKED_ICONS.has(card.id)"
           class="icon-mask inline-block size-5 shrink-0 bg-gray-800 dark:bg-gray-100"

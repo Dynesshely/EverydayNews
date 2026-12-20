@@ -92,6 +92,11 @@ export function sourceIcon(id: string): string {
   return `${import.meta.env.BASE_URL}icons/${id}.png`
 }
 
+/** 按 public 相对路径取图标（用于深浅两套图标） */
+export function sourceIconPath(relative: string): string {
+  return `${import.meta.env.BASE_URL}${relative}`
+}
+
 /** 单色遮罩图标（Web/public/icons/mask/<id>.png） */
 export function sourceIconMask(id: string): string {
   return `${import.meta.env.BASE_URL}icons/mask/${id}.png`

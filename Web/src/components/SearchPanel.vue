@@ -7,7 +7,10 @@ import { searchChunkKey } from '../utils/sources'
 import { platformLabel } from '../utils/format'
 
 const store = useAppStore()
-const searchQuery = ref('')
+const searchQuery = computed({
+  get: () => store.searchQuery,
+  set: (value: string) => { store.searchQuery = value },
+})
 const searchFuzzy = ref(true)
 const searchResults = ref<SearchEntry[]>([])
 const searching = ref(false)
@@ -128,8 +131,8 @@ function handleResultClick(entry: SearchEntry) {
             匹配方式
           </span>
           <n-switch v-model:value="searchFuzzy" size="medium">
-            <template #checked>模糊匹配</template>
-            <template #unchecked>精确匹配</template>
+            <template #checked><span class="text-xs font-medium text-white">模糊匹配</span></template>
+            <template #unchecked><span class="text-xs font-medium text-gray-700 dark:text-gray-100">精确匹配</span></template>
           </n-switch>
         </div>
       </div>

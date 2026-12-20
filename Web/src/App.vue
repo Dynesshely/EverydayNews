@@ -6,6 +6,7 @@ import AppHeader from './components/AppHeader.vue'
 import PlatformTabs from './components/PlatformTabs.vue'
 import DateNavigator from './components/DateNavigator.vue'
 import SearchPanel from './components/SearchPanel.vue'
+import HeaderSearch from './components/HeaderSearch.vue'
 import DayView from './components/DayView.vue'
 import AppFooter from './components/AppFooter.vue'
 import { defineAsyncComponent } from 'vue'
@@ -15,6 +16,15 @@ const TrendChart = defineAsyncComponent(() => import('./components/TrendChart.vu
 const store = useAppStore()
 store.hydrateFromQuery(location.search)
 store.loadIndex().then(() => store.loadCurrentView())
+
+// 顶栏：滚动后展开为全宽并滑入工具条
+const docked = ref(false)
+const headerPad = computed(() =>
+  docked.value ? '1rem' : 'max(1rem, calc((100vw - 69rem) / 2))',
+)
+function onScroll() {
+  docked.value = window.scrollY > 140
+}
 
 const trendRef = ref<{ showTrend: (title: string, platform?: string) => void } | null>(null)
 const trendVisible = ref(false)
@@ -74,11 +84,14 @@ function onPopState() {
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('popstate', onPopState)
+  window.addEventListener('scroll', onScroll, { passive: true })
+  onScroll()
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('popstate', onPopState)
+  window.removeEventListener('scroll', onScroll)
 })
 
 // Naive UI 主题覆盖，与 main.css 中的 en-* 设计变量保持一致
@@ -190,8 +203,28 @@ watch(() => store.themeMode, (mode) => {
       >跳到主要内容</a>
       <n-layout class="min-h-screen">
         <n-layout-header class="en-header">
-          <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center">
-            <AppHeader />
+          <div
+            class="transition-[padding] duration-300 ease-out"
+            :style="{ paddingLeft: headerPad, paddingRight: headerPad }"
+          >
+            <div class="h-16 flex items-center">
+              <AppHeader />
+            </div>
+            <!-- 滚动后滑入：分组 tabs / 平台选择 / 日期 / 搜索 -->
+            <div
+              class="grid transition-all duration-300 ease-out"
+              :class="docked ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
+              :inert="!docked"
+              :aria-hidden="!docked"
+            >
+              <div :class="docked ? 'overflow-visible' : 'overflow-hidden'">
+                <div class="flex flex-wrap items-center gap-3 pb-3">
+                  <PlatformTabs />
+                  <DateNavigator />
+                  <HeaderSearch class="min-w-[13rem] flex-1" />
+                </div>
+              </div>
+            </div>
           </div>
         </n-layout-header>
         <n-layout-content>
