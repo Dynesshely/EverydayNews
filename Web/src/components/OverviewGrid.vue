@@ -77,7 +77,12 @@ function secondLine(id: string, item: SummaryTopItem): string {
       return `${formatNumber(item.answers ?? 0)} 回答 · ${formatNumber(item.views ?? 0)} 浏览`;
     case "devto":
     case "lobsters": {
-      const tags = (item.tags ?? []).slice(0, 3).join(", ");
+      const rawTags: unknown = item.tags;
+      const tags = Array.isArray(rawTags)
+        ? rawTags.slice(0, 3).join(", ")
+        : typeof rawTags === "string"
+          ? rawTags
+          : "";
       return [`${formatNumber(item.comments ?? 0)} 评论`, tags].filter(Boolean).join(" · ");
     }
     case "apple-charts":
