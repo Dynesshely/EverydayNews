@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@vicons/carbon": "^0.13.0",
-    "@vueuse/core": "^14.3.0",
+    "@vueuse/core": "^15.1.0",
     "echarts": "^6.1.0",
     "fuse.js": "^7.3.0",
     "naive-ui": "^2.44.1",
