@@ -98,6 +98,9 @@ function handleResultClick(entry: SearchEntry) {
         在<b>当前范围</b>内检索历史热搜标题，点击结果可跳转到对应日期与平台。
         搜索范围：{{ scopeLabel }}。
       </p>
+      <p class="sr-only" role="status" aria-live="polite">
+        {{ searching ? '搜索中…' : searchQuery.trim() ? `找到 ${searchResults.length} 条结果` : '' }}
+      </p>
       <p
         v-if="store.currentPlatform === 'all' && store.visiblePlatformIds.length > 5"
         class="mt-1 text-xs text-amber-600 dark:text-amber-400"
@@ -108,6 +111,7 @@ function handleResultClick(entry: SearchEntry) {
       <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <n-input
           v-model:value="searchQuery"
+          aria-label="搜索热搜关键词"
           placeholder="输入热搜关键词，例如：科技、赛事、人物…"
           clearable
           round
@@ -144,6 +148,7 @@ function handleResultClick(entry: SearchEntry) {
             v-for="(entry, idx) in searchResults"
             :key="`${entry.date}-${entry.minutes}-${entry.platform}-${idx}`"
             :entry="entry"
+            :query="searchQuery"
             @click="handleResultClick"
           />
         </div>

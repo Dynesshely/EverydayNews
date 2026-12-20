@@ -39,6 +39,7 @@ function onPlatform(value: string | null) {
   <div class="flex flex-wrap items-center gap-3">
     <div class="min-w-0 overflow-x-auto">
       <n-tabs
+        aria-label="数据源分组"
         :value="store.currentGroup"
         @update:value="onGroup"
         type="bar"

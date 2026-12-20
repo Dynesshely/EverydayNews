@@ -3,11 +3,34 @@ import type { SearchEntry } from '../types'
 import { formatDate, platformLabel } from '../utils/format'
 import { sourceColor } from '../utils/sources'
 
-defineProps<{ entry: SearchEntry }>()
+const props = defineProps<{ entry: SearchEntry; query?: string }>()
 
 const emit = defineEmits<{
   (e: 'click', entry: SearchEntry): void
 }>()
+
+interface TextPart { text: string; hit: boolean }
+
+const titleParts = computed<TextPart[]>(() => {
+  const title = props.entry.title
+  const query = (props.query ?? '').trim()
+  if (!query) return [{ text: title, hit: false }]
+  const lower = title.toLowerCase()
+  const q = query.toLowerCase()
+  const parts: TextPart[] = []
+  let i = 0
+  while (i < title.length) {
+    const idx = lower.indexOf(q, i)
+    if (idx < 0) {
+      parts.push({ text: title.slice(i), hit: false })
+      break
+    }
+    if (idx > i) parts.push({ text: title.slice(i, idx), hit: false })
+    parts.push({ text: title.slice(idx, idx + query.length), hit: true })
+    i = idx + query.length
+  }
+  return parts.length ? parts : [{ text: title, hit: false }]
+})
 
 function getPlatformColor(platform: string) {
   return sourceColor(platform)
@@ -51,7 +74,13 @@ function minutesToTime(m: number): string {
     <span
       class="min-w-0 flex-1 truncate text-sm font-medium text-gray-900 dark:text-gray-100"
     >
-      {{ entry.title }}
+      <template v-for="(part, i) in titleParts" :key="i">
+        <mark
+          v-if="part.hit"
+          class="rounded bg-yellow-200 px-0.5 text-inherit dark:bg-yellow-500/30"
+        >{{ part.text }}</mark>
+        <template v-else>{{ part.text }}</template>
+      </template>
     </span>
     <span class="shrink-0 text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap">
       {{ formatDate(entry.date) }}<span class="hidden sm:inline">&nbsp;{{ minutesToTime(entry.minutes) }}</span>
