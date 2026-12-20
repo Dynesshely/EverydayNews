@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { DaySummary } from "../types";
+import type { DaySummary, SummaryTopItem } from "../types";
 import { sourceColor, sourceHeatLabel, sourceMeta } from "../utils/sources";
 import { formatNumber } from "../utils/format";
 
@@ -12,7 +12,33 @@ const emit = defineEmits<{
   (e: "select", platform: string): void;
 }>();
 
-const cards = computed(() => {
+type CardKind = "video" | "rich" | "list";
+
+interface Card {
+  id: string;
+  label: string;
+  color: string;
+  heatLabel: string;
+  snapshots: number;
+  count: number;
+  top: SummaryTopItem[];
+  kind: CardKind;
+}
+
+const RICH_PLATFORMS = new Set([
+  "github-trending",
+  "hackernews",
+  "zhihu",
+  "stackoverflow",
+  "devto",
+  "lobsters",
+  "huggingface",
+  "apple-charts",
+  "google-trends",
+  "36kr",
+]);
+
+const cards = computed<Card[]>(() => {
   if (!props.summary) return [];
   const summary = props.summary;
   return props.platforms
@@ -22,20 +48,57 @@ const cards = computed(() => {
       label: sourceMeta(p)?.label ?? p,
       color: sourceColor(p),
       heatLabel: sourceHeatLabel(p),
-      data: summary.platforms[p],
+      snapshots: summary.platforms[p].snapshots,
+      count: summary.platforms[p].count,
+      top: summary.platforms[p].top,
+      kind: p === "bilibili" ? "video" : RICH_PLATFORMS.has(p) ? "rich" : "list",
     }));
 });
+
+function proxyImage(url: string): string {
+  if (!url) return "";
+  if (import.meta.env.DEV) {
+    return url.replace(/^https:\/\/(i\d+)\.hdslb\.com\//, "/proxy/bimg-$1/");
+  }
+  return url;
+}
+
+/** 每个源的第二行说明（内容特点不一样） */
+function secondLine(id: string, item: SummaryTopItem): string {
+  switch (id) {
+    case "github-trending":
+      return [item.language, item.description].filter(Boolean).join(" · ");
+    case "hackernews":
+    case "huggingface":
+      return `${formatNumber(item.comments ?? 0)} 评论`;
+    case "zhihu":
+      return `${formatNumber(item.answers ?? 0)} 回答 · ${formatNumber(item.followers ?? 0)} 关注`;
+    case "stackoverflow":
+      return `${formatNumber(item.answers ?? 0)} 回答 · ${formatNumber(item.views ?? 0)} 浏览`;
+    case "devto":
+    case "lobsters": {
+      const tags = (item.tags ?? []).slice(0, 3).join(", ");
+      return [`${formatNumber(item.comments ?? 0)} 评论`, tags].filter(Boolean).join(" · ");
+    }
+    case "apple-charts":
+      return item.artist ?? "";
+    case "google-trends":
+      return item.traffic ? `搜索量 ${item.traffic}` : "";
+    case "36kr":
+      return [item.author, item.praise ? `${formatNumber(item.praise)} 赞` : ""].filter(Boolean).join(" · ");
+    default:
+      return "";
+  }
+}
 </script>
 
 <template>
-  <div
-    v-if="cards.length"
-    class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
-  >
+  <!-- 瀑布流：CSS multi-column，卡片高度按内容自然错落 -->
+  <div v-if="cards.length" class="columns-1 gap-4 md:columns-2 xl:columns-3">
     <article
       v-for="card in cards"
       :key="card.id"
-      class="en-card rounded-2xl border border-en-border p-4 flex flex-col gap-2"
+      class="en-card mb-4 break-inside-avoid rounded-2xl border border-en-border p-4"
     >
       <header class="flex items-center gap-2">
         <span
@@ -46,16 +109,67 @@ const cards = computed(() => {
           {{ card.label }}
         </h3>
         <span class="ml-auto text-xs text-gray-400 dark:text-gray-500 tabular-nums shrink-0">
-          {{ card.data.snapshots }} 个快照 · {{ card.data.count }} 条
+          {{ card.snapshots }} 个快照 · {{ card.count }} 条
         </span>
       </header>
 
-      <ol class="flex flex-col gap-1.5 min-h-0">
-        <li
-          v-for="item in card.data.top"
+      <!-- B 站：视频封面缩略图 -->
+      <div v-if="card.kind === 'video'" class="mt-3 flex flex-col gap-3">
+        <a
+          v-for="item in card.top"
           :key="item.rank"
-          class="flex items-start gap-2 text-sm leading-snug"
+          :href="item.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 rounded-xl"
         >
+          <div class="aspect-video overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800">
+            <img
+              v-if="item.image"
+              :src="proxyImage(item.image)"
+              :alt="item.title"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          </div>
+          <div class="mt-1.5 text-sm font-medium leading-snug line-clamp-2 text-gray-800 dark:text-gray-100 group-hover:text-blue-600 dark:group-hover:text-blue-400">
+            {{ item.title }}
+          </div>
+          <div class="mt-0.5 flex items-center gap-2 text-xs text-gray-400 dark:text-gray-500">
+            <span class="truncate">{{ item.nickname }}</span>
+            <span class="shrink-0 tabular-nums">▶ {{ formatNumber(item.views ?? 0) }}</span>
+            <span class="shrink-0 tabular-nums">💬 {{ formatNumber(item.comments ?? 0) }}</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- 富信息平台：标题 + 第二行（描述 / 评论数 / 语言等） -->
+      <ol v-else-if="card.kind === 'rich'" class="mt-3 flex flex-col gap-2.5">
+        <li v-for="item in card.top" :key="item.rank" class="flex items-start gap-2">
+          <span class="w-4 shrink-0 text-right text-xs tabular-nums text-gray-400 dark:text-gray-500">
+            {{ item.rank }}
+          </span>
+          <div class="min-w-0 flex-1">
+            <a
+              v-if="item.url"
+              :href="item.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block text-sm leading-snug text-gray-800 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400 hover:underline underline-offset-2"
+            >{{ item.title }}</a>
+            <span v-else class="block text-sm leading-snug text-gray-800 dark:text-gray-100">{{ item.title }}</span>
+            <p
+              v-if="secondLine(card.id, item)"
+              class="mt-0.5 text-xs leading-snug text-gray-400 dark:text-gray-500 line-clamp-2"
+            >{{ secondLine(card.id, item) }}</p>
+          </div>
+        </li>
+      </ol>
+
+      <!-- 普通榜单：标题 + 热度 -->
+      <ol v-else class="mt-3 flex flex-col gap-2">
+        <li v-for="item in card.top" :key="item.rank" class="flex items-start gap-2 text-sm leading-snug">
           <span class="w-4 shrink-0 text-right text-xs tabular-nums text-gray-400 dark:text-gray-500">
             {{ item.rank }}
           </span>
@@ -67,11 +181,7 @@ const cards = computed(() => {
             class="min-w-0 flex-1 truncate text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:underline underline-offset-2"
             :title="item.title"
           >{{ item.title }}</a>
-          <span
-            v-else
-            class="min-w-0 flex-1 truncate text-gray-700 dark:text-gray-200"
-            :title="item.title"
-          >{{ item.title }}</span>
+          <span v-else class="min-w-0 flex-1 truncate text-gray-700 dark:text-gray-200" :title="item.title">{{ item.title }}</span>
           <span
             v-if="item.heat"
             class="shrink-0 text-xs tabular-nums text-gray-400 dark:text-gray-500"
@@ -81,10 +191,10 @@ const cards = computed(() => {
 
       <button
         type="button"
-        class="mt-auto self-start inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 rounded"
+        class="mt-3 inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 rounded"
         @click="emit('select', card.id)"
       >
-        查看该平台全部 {{ card.data.count }} 条 →
+        查看该平台全部 {{ card.count }} 条 →
       </button>
     </article>
   </div>

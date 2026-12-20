@@ -541,10 +541,8 @@ def main():
         platform = data["platform"]
         snapshots = data["snapshots"]
         last = snapshots[-1] if snapshots else {"items": []}
-        top = [
-            {k: item[k] for k in ("rank", "title", "url", "heat") if k in item}
-            for item in last.get("items", [])[:3]
-        ]
+        # 速览卡要按平台展示不同内容（B 站封面、GitHub 描述等），这里带完整 item 字段（top 5）
+        top = [dict(item) for item in last.get("items", [])[:5]]
         summaries.setdefault(date, {"date": date, "platforms": {}})["platforms"][platform] = {
             "snapshots": len(snapshots),
             "count": len(last.get("items", [])),

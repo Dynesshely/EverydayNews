@@ -96,6 +96,21 @@ export interface SummaryTopItem {
   title: string
   url: string
   heat?: number
+  // 按源不同的可选字段（B 站封面、GitHub 描述、HN 评论数等）
+  image?: string
+  nickname?: string
+  views?: number
+  comments?: number
+  answers?: number
+  followers?: number
+  description?: string
+  language?: string
+  tags?: string[]
+  artist?: string
+  traffic?: string
+  price?: number | null
+  author?: string
+  praise?: number
 }
 
 export interface PlatformSummary {
