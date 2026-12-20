@@ -5,40 +5,41 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   fetch-baidu-hot-search:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
+          persist-credentials: false
 
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.14"
+          python-version: "3.12"
 
       - name: Install dependencies
-        working-directory: "./Fetchers/CN/"
-        run: |
-          python -m pip install --upgrade pip
-          pip install requests pandas
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+        run: pip install -r Fetchers/CN/requirements.txt
 
       - name: Run fetcher
-        working-directory: "./Fetchers/CN/"
-        run: |
-          python ./fetcher-baidu-hot-search-v2.py
+        working-directory: Fetchers/CN
+        run: python fetcher-baidu-hot-search-v2.py
 
-      - name: Commit report
-        run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git add .
-          git stash
-          git checkout fetch=baidu-hot-search
-          git stash pop
-          git commit -am "fetched from '百度热搜'"
-          git push -u origin fetch=baidu-hot-search
+      - name: Collect snapshot
+        id: collect
+        run: python .github/scripts/collect_snapshot.py --news-root News/CN --staging artifact-staging
+
+      - name: Validate snapshot
+        run: python Web/scripts/validate_data.py --news-dir "${{ steps.collect.outputs.dir }}"
+
+      - name: Upload snapshot artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-baidu
+          path: artifact-staging
+          if-no-files-found: error
+          retention-days: 1
+

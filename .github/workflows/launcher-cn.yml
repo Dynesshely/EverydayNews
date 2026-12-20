@@ -1,51 +1,186 @@
 name: launcher-cn
 
+# 每 2 小时触发一次，用 due job 判断「距上次抓取是否已满 7 小时」再决定是否真的抓：
+#   - 正常情况约每 8 小时抓一次（每天 3 次左右）；
+#   - 某次 schedule 被延迟/丢弃时，下一次触发会看到仍然到期，从而自动补抓。
+# 这样不需要外部定时器，也不会用 sleep 去空耗 runner 时间。
+
 on:
   schedule:
-    - cron: "0 4,12,22 * * *"
+    - cron: "17 */2 * * *"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "忽略到期判定，立即抓取"
+        type: boolean
+        default: false
+      platforms:
+        description: "all，或逗号分隔：baidu,weibo,bilibili"
+        type: string
+        default: all
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: launcher-cn
+  cancel-in-progress: false
 
 jobs:
+  due:
+    name: 判定是否到期
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      due: ${{ steps.gate.outputs.due }}
+      baidu: ${{ steps.gate.outputs.baidu }}
+      weibo: ${{ steps.gate.outputs.weibo }}
+      bilibili: ${{ steps.gate.outputs.bilibili }}
+    steps:
+      - name: Decide whether a snapshot is due
+        id: gate
+        env:
+          FORCE: ${{ inputs.force }}
+          PLATFORMS: ${{ inputs.platforms }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          due=false
+          last=""
+          if [ "${FORCE:-false}" = "true" ]; then
+            due=true
+            echo "force=true，跳过到期判定"
+          else
+            url="https://raw.githubusercontent.com/${REPO}/main/data-status.json"
+            if ! last=$(curl -fsSL --max-time 20 "$url" | jq -r '.lastCaptureAt // empty' 2>/dev/null); then
+              last=""
+            fi
+            if [ -z "$last" ]; then
+              echo "data-status.json 缺失或无法解析，判定为到期"
+              due=true
+            else
+              now=$(date -u +%s)
+              last_ts=$(date -u -d "$last" +%s 2>/dev/null || echo 0)
+              age=$(( now - last_ts ))
+              echo "last capture: $last （${age}s 前）"
+              if [ "$age" -ge 25200 ]; then
+                due=true
+              fi
+            fi
+          fi
+
+          want="${PLATFORMS:-all}"
+          for platform in baidu weibo bilibili; do
+            enabled=false
+            if [ "$want" = "all" ] || printf ',%s,' "$want" | grep -q ",$platform,"; then
+              enabled=true
+            fi
+            echo "$platform=$enabled" >> "$GITHUB_OUTPUT"
+          done
+          echo "due=$due" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### launcher due gate"
+            echo ""
+            echo "- due: \`$due\`"
+            echo "- last capture: \`${last:-<unknown>}\`"
+            echo "- platforms: \`$want\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
   fetch-baidu-hot-search:
+    needs: due
+    if: needs.due.outputs.due == 'true' && needs.due.outputs.baidu == 'true'
     uses: ./.github/workflows/fetcher-baidu-hot-search.yml
 
   fetch-bilibili-hot-videos:
+    needs: due
+    if: needs.due.outputs.due == 'true' && needs.due.outputs.bilibili == 'true'
     uses: ./.github/workflows/fetcher-bilibili-hot-videos.yml
 
   fetch-weibo-hot-search:
+    needs: due
+    if: needs.due.outputs.due == 'true' && needs.due.outputs.weibo == 'true'
     uses: ./.github/workflows/fetcher-weibo-hot-search.yml
 
   merge:
-    runs-on: ubuntu-latest
-    if: ${{ always() }}
+    name: 合并快照并提交
     needs:
+      - due
       - fetch-baidu-hot-search
       - fetch-bilibili-hot-videos
       - fetch-weibo-hot-search
-
+    if: always() && !cancelled() && needs.due.outputs.due == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
+          # 需要 rebase + push，shallow clone 在远端有新提交时 rebase 会缺对象
           fetch-depth: 0
 
-      - shell: pwsh
+      - name: Download snapshot artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: data-*
+          merge-multiple: false
+        continue-on-error: true
+
+      - name: Merge artifacts into News/
+        id: merge
         run: |
-          git config --global user.name 'Dynesshely'
-          git config --global user.email 'catrol@qq.com'
+          set -euo pipefail
+          python .github/scripts/merge_artifacts.py --repo . --src artifacts --status data-status.json | tee merge-summary.json
+          copied=$(python -c "import json;print(json.load(open('merge-summary.json'))['copied'])")
+          skipped=$(python -c "import json;print(json.load(open('merge-summary.json'))['skipped'])")
+          echo "copied=$copied skipped=$skipped"
+          echo "copied=$copied" >> "$GITHUB_OUTPUT"
+          {
+            echo "### merge summary"
+            echo ""
+            echo "- copied: $copied"
+            echo "- skipped（已存在，幂等跳过）: $skipped"
+          } >> "$GITHUB_STEP_SUMMARY"
 
-          git checkout main
+      - name: Commit and push data
+        if: steps.merge.outputs.copied != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
 
-          $branches = (
-            'fetch=baidu-hot-search',
-            'fetch=bilibili-hot-videos',
-            'fetch=weibo-hot-search'
-          )
+          git add News data-status.json
+          if git diff --cached --quiet; then
+            echo "没有需要提交的变更"
+            exit 0
+          fi
 
-          $branches | ForEach-Object {
-            git merge origin/$_ main
-          }
+          stamp=$(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M')
+          git commit -m "data: ${stamp} 快照"
 
-          git push origin main
+          pushed=false
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin main; then
+              pushed=true
+              break
+            fi
+            echo "push 失败，第 $attempt 次重试"
+            sleep $(( attempt * 5 ))
+          done
+          if [ "$pushed" != "true" ]; then
+            echo "::error::push 重试 3 次仍失败"
+            exit 1
+          fi
+
+      - name: Trigger web build
+        if: steps.merge.outputs.copied != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run build-web.yml --ref main --repo "$GITHUB_REPOSITORY"

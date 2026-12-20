@@ -5,46 +5,43 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   fetch-weibo-hot-search:
     runs-on: windows-latest
-
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.10"
-
-      - name: Install dependencies
-        working-directory: "./Fetchers/CN/"
-        run: |
-          python -m pip install --upgrade pip
-
-          pip install selenium pandas bs4 lxml
-
-          if (Test-Path "requirements.txt") {
-            pip install -r requirements.txt
-          }
+          python-version: "3.12"
 
       - uses: browser-actions/setup-chrome@v1
 
-      - name: Run fetcher
-        working-directory: "./Fetchers/CN/"
-        run: |
-          python ./fetcher-weibo-hot-search.py
+      - name: Install dependencies
+        run: pip install -r Fetchers/CN/requirements-weibo.txt
 
-      - name: Commit report
-        run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git add .
-          git stash
-          git checkout fetch=weibo-hot-search
-          git stash pop
-          git commit -am "fetched from '微博热搜'"
-          git push -u origin fetch=weibo-hot-search
+      - name: Run fetcher
+        working-directory: Fetchers/CN
+        run: python fetcher-weibo-hot-search.py
+
+      - name: Collect snapshot
+        id: collect
+        run: python .github/scripts/collect_snapshot.py --news-root News/CN --staging artifact-staging
+
+      - name: Validate snapshot
+        run: python Web/scripts/validate_data.py --news-dir "${{ steps.collect.outputs.dir }}"
+
+      - name: Upload snapshot artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-weibo
+          path: artifact-staging
+          if-no-files-found: error
+          retention-days: 1
+

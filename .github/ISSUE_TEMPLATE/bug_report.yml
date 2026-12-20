@@ -1,0 +1,27 @@
+name: Bug 报告
+description: 站点、数据或 CI 出现了可复现的问题
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 现象
+      description: 看到了什么？期望是什么？
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: 相关链接
+      description: 页面地址、Actions 运行链接或提交 SHA
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        提交前请确认内容里没有 token、Cookie、内网地址或个人信息。

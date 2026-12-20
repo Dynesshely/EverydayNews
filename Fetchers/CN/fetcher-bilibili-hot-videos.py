@@ -1,9 +1,10 @@
-import requests
-import os
 import csv
 import json
+import os
 import time
 from datetime import datetime, timedelta
+
+import requests
 
 url = 'https://www.bilibili.com'
 

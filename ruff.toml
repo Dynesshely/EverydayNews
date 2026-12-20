@@ -1,0 +1,14 @@
+# Ruff 配置：CIS 里以显式规则为准，避免本机/全局配置影响 CI 结果。
+target-version = "py312"
+line-length = 100
+
+exclude = [
+  ".venv",
+  "Web/node_modules",
+  "Web/dist",
+  "Web/public",
+  "News",
+]
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I"]

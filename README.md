@@ -31,7 +31,7 @@
 
 | 项目 | 数据 |
 | --- | --- |
-| 采集频率 | 每天 3 次（北京时间 06:00 / 12:00 / 20:00） |
+| 采集频率 | 约每 8 小时一次（每 2 小时检查一次，错过的档会自动补抓） |
 | 覆盖日期 | 2023-10-16 起，已归档 **1124 天** |
 | 条目总量 | **853,994 条**（百度 ~50 + 微博 ~50 + B 站 200 / 次） |
 | 数据格式 | 原始归档 CSV，前端数据 JSON |
@@ -53,7 +53,9 @@
 
 ```mermaid
 flowchart LR
-  cron["GitHub Actions<br/>每天 3 次"] --> fetchers["Fetchers<br/>百度 / 微博 / B 站"]
+  cron["GitHub Actions<br/>每 2 小时检查一次"] --> gate{"距上次快照 ≥ 7h？"}
+  gate -->|"否"| skip["跳过，不占 runner"]
+  gate -->|"是"| fetchers["Fetchers<br/>百度 / 微博 / B 站"]
   fetchers --> archive["News/CN/&lt;年&gt;/&lt;月日&gt;/<br/>CSV + HTML 归档"]
   archive --> build["build-index.py<br/>CSV → JSON"]
   build --> spa["Vue 3 SPA"]
@@ -62,15 +64,19 @@ flowchart LR
 
 | 工作流 | 触发方式 | 职责 |
 | --- | --- | --- |
-| [`launcher-cn.yml`](.github/workflows/launcher-cn.yml) | 定时（`0 4,12,22 * * *` UTC） | 并行调用三个抓取工作流，再把结果合并回 `main` |
-| [`fetcher-*.yml`](.github/workflows) | 由 launcher 调用 / 手动 | 单个平台抓取，提交到 `fetch=<平台>` 分支 |
-| [`build-web.yml`](.github/workflows/build-web.yml) | push `main` / launcher 完成 / 手动 | 生成 JSON、构建 SPA、发布到 Pages |
+| [`launcher-cn.yml`](.github/workflows/launcher-cn.yml) | 定时（`17 */2 * * *` UTC，每 2 小时）+ 手动 | 先用 due job 判断距上次快照是否已满 7 小时，到期才调用抓取工作流，最后合并成一次提交 |
+| [`fetcher-*.yml`](.github/workflows) | 由 launcher 调用 / 手动 | 单平台抓取；只读仓库，产物以 artifact 交给 merge job |
+| [`build-web.yml`](.github/workflows/build-web.yml) | push `main` / 数据提交后由 launcher 触发 / 手动 | 生成 JSON、校验、构建 SPA、发布到 Pages |
+| [`ci.yml`](.github/workflows/ci.yml) | PR / push `main`（按 paths 过滤）/ 手动 | pytest、ruff、`actionlint`、前端构建（含 vue-tsc） |
 
 一次完整发布包含三步：
 
-1. **抓取**：三个 fetcher 各自拉取榜单，结果提交到独立分支（`fetch=baidu-hot-search` 等），互不干扰；
-2. **合并**：`launcher-cn` 把三个分支合并回 `main`，形成按日期组织的 Git 历史归档；
-3. **构建**：`build-web` 运行 `Web/scripts/build-index.py` 把 CSV 转成 JSON，`pnpm build` 产出静态站点，部署到 Pages。
+1. **判定**：`launcher-cn` 每 2 小时被唤起一次，`due` job 读取 `data-status.json`，距上次快照不足 7 小时就直接跳过（下游 job 不启动）；
+2. **抓取**：到期时三个 fetcher 并行抓取，产物上传为 artifact，不再写 Git 分支，也不需要写权限；
+3. **合并**：merge job 把 artifact 展开到 `News/CN`，跑一遍数据校验后**一次性提交**，并更新 `data-status.json`；
+4. **构建**：提交后由 launcher 触发 `build-web`，生成 JSON、再校验一次，`pnpm build` 产出静态站点并部署到 Pages。
+
+> GitHub 的 `schedule` 是 best-effort（会延迟、偶尔丢档），所以「抓不抓」不取决于某个固定时刻是否成功，而取决于 due 判定：丢掉一个触发点，下一个 2 小时会补上。
 
 站点使用 `/EverydayNews/` 作为 base path（见 `Web/vite.config.ts`），本地开发与线上路径一致。
 
@@ -82,7 +88,7 @@ flowchart LR
 | --- | --- | --- |
 | Node.js | ≥ 22 | 前端构建 |
 | pnpm | ≥ 9 | 包管理器（CI 用 pnpm） |
-| Python | ≥ 3.10 | 数据预处理；抓取脚本另需 `requests` / `pandas`，微博需要 `selenium` + `bs4` |
+| Python | ≥ 3.10（CI 使用 3.12） | 数据预处理；抓取依赖见 `Fetchers/CN/requirements*.txt` |
 
 ```bash
 cd Web
@@ -98,6 +104,14 @@ pnpm dev
 
 # 4) 生产构建（含 vue-tsc 类型检查）
 pnpm build
+```
+
+测试与 lint（可选，CI 会跑同样的命令）：
+
+```bash
+pip install pytest ruff
+python -m pytest tests -q
+ruff check .
 ```
 
 **注意事项**
@@ -139,6 +153,8 @@ News/CN/{YYYY}/{MMDD}/
 ```
 
 `{minutes}` 是抓取时刻在当天的分钟序号（北京时间 `hour * 60 + minute`），例如 `1200` 表示 20:00。归档文件**只增不改**，历史快照永不被覆写。
+
+每轮抓取的三个平台会作为**一次提交**落库，并同步更新仓库根目录的 `data-status.json`（记录最近一次快照时间与各平台分钟数，供 launcher 判断「是否到期」）。
 
 **3. 归一化（`Web/scripts/build-index.py`）**
 

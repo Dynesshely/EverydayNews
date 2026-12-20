@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 在线站点
+    url: https://dynesshely.github.io/EverydayNews/
+    about: 先在这里确认问题是否在线可复现
+  - name: 仓库 README
+    url: https://github.com/Dynesshely/EverydayNews#readme
+    about: 架构、数据结构与本地开发步骤
