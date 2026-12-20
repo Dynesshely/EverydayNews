@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { DaySummary, SummaryTopItem } from "../types";
-import { sourceColor, sourceHeatLabel, sourceIcon, sourceMeta } from "../utils/sources";
+import { sourceColor, sourceHeatLabel, sourceIcon, sourceIconMask, sourceMeta } from "../utils/sources";
+import { BILIBILI_ICONS, MASKED_ICONS, PLATFORM_MARKS } from "../utils/platformMarks";
 import { formatNumber } from "../utils/format";
 
 const props = defineProps<{
@@ -80,6 +81,11 @@ const cards = computed<Card[]>(() => {
       kind: p === "bilibili" || p === "bilibili-ranking" ? "video" : RICH_PLATFORMS.has(p) ? "rich" : "list",
     }));
 });
+
+function maskStyle(id: string) {
+  const url = `url(${sourceIconMask(id)})`;
+  return { maskImage: url, WebkitMaskImage: url };
+}
 
 function proxyImage(url: string): string {
   if (!url) return "";
@@ -174,8 +180,39 @@ function secondLine(id: string, item: SummaryTopItem): string {
       class="en-card mb-4 break-inside-avoid rounded-2xl border border-en-border p-4"
     >
       <header class="flex items-center gap-2">
+        <!-- B 站：站点当前 favicon + 圆角底（浅色淡蓝 / 深色半透明） -->
+        <span
+          v-if="BILIBILI_ICONS.has(card.id)"
+          class="flex size-5 shrink-0 items-center justify-center rounded-md bg-[#00a1d6]/10 ring-1 ring-black/5 dark:bg-white/10 dark:ring-white/10"
+        >
+          <img
+            :src="sourceIcon(card.id)"
+            :alt="card.label"
+            width="16"
+            height="16"
+            loading="lazy"
+            class="size-4 object-contain"
+          />
+        </span>
+        <!-- 单色 SVG 主体（GitHub / Stack Overflow），颜色跟随主题 -->
+        <svg
+          v-else-if="PLATFORM_MARKS[card.id]"
+          :viewBox="PLATFORM_MARKS[card.id].viewBox"
+          fill="currentColor"
+          aria-hidden="true"
+          class="size-5 shrink-0 text-gray-800 dark:text-gray-100"
+        >
+          <path :d="PLATFORM_MARKS[card.id].path" />
+        </svg>
+        <!-- PNG alpha 遮罩主体（澎湃 / PTT），颜色跟随主题 -->
+        <span
+          v-else-if="MASKED_ICONS.has(card.id)"
+          class="icon-mask inline-block size-5 shrink-0 bg-gray-800 dark:bg-gray-100"
+          :style="maskStyle(card.id)"
+          aria-hidden="true"
+        ></span>
         <img
-          v-if="!failedIcons.has(card.id)"
+          v-else-if="!failedIcons.has(card.id)"
           :src="sourceIcon(card.id)"
           :alt="card.label"
           width="20"
