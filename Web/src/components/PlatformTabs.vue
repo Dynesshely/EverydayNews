@@ -48,7 +48,7 @@ function onPlatform(value: string | null) {
   <div class="flex flex-wrap items-center gap-3">
     <div class="min-w-0 overflow-x-auto">
       <div
-        class="inline-flex items-center gap-0.5 rounded-xl border border-en-border bg-en-surface-2 p-1"
+        class="inline-flex items-center gap-0.5 rounded-xl bg-en-surface-2 p-1 ring-1 ring-en-border"
         role="tablist"
         aria-label="数据源分组"
       >
@@ -74,7 +74,7 @@ function onPlatform(value: string | null) {
       placeholder="选择平台"
       clearable
       filterable
-      size="medium"
+      size="large"
       :style="{ width: '11rem' }"
       aria-label="选择平台"
       @update:value="onPlatform"
