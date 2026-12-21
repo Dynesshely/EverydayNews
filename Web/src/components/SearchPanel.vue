@@ -75,6 +75,9 @@ const scopeLabel = computed(() => {
   if (store.currentGroup === 'intl') return `国际平台（${store.visiblePlatformIds.length} 个）`
   if (store.currentGroup === 'media') return `主流媒体（${store.visiblePlatformIds.length} 个）`
   if (store.currentGroup === 'finance') return `财经（${store.visiblePlatformIds.length} 个）`
+  if (store.currentGroup === 'policy') return `政策（${store.visiblePlatformIds.length} 个）`
+  if (store.currentGroup === 'sports') return `体育（${store.visiblePlatformIds.length} 个）`
+  if (store.currentGroup === 'weather') return `天气（${store.visiblePlatformIds.length} 个）`
   if (store.currentGroup === 'academic') return `学术平台（${store.visiblePlatformIds.length} 个）`
   return `全部平台（${store.visiblePlatformIds.length} 个）`
 })

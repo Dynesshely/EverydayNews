@@ -1342,7 +1342,7 @@ ADAPTERS = {
 FEED_META = {
     key: value
     for key, value in json.loads((ROOT / "sources.json").read_text(encoding="utf-8")).items()
-    if value.get("group") in ("media", "finance") and value.get("feed")
+    if value.get("group") in ("media", "finance", "sports") and value.get("feed")
 }
 
 
@@ -1683,7 +1683,139 @@ ADAPTERS.update(
     }
 )
 
-DAILY_SOURCES = set(FEED_META) | set(FINANCE_JSON_SOURCES)
+def fetch_gov_policy() -> list[dict]:
+    url = (
+        "https://sousuo.www.gov.cn/search-gov/data?t=zhengcelibrary_gw&q=&timetype=timeqb"
+        "&mintime=&maxtime=&sort=pubtime&sortType=1&searchfield=title&p=1&n=20&type=gwyzcwjk"
+    )
+    data = get_json(url)
+    rows = data.get("searchVO", {}).get("listVO", [])
+    items: list[dict] = []
+    for row in rows:
+        title = (row.get("title") or "").strip()
+        link = (row.get("url") or "").strip()
+        if not title or not link:
+            continue
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": link,
+                "heat": "",
+                "extra": {
+                    "organ": row.get("puborg") or "",
+                    "docNo": row.get("pcode") or "",
+                    "date": row.get("pubtimeStr") or "",
+                },
+            }
+        )
+        if len(items) >= 20:
+            break
+    if not items:
+        raise RuntimeError("empty result")
+    return items
+
+
+def fetch_nmc_alarm() -> list[dict]:
+    data = get_json(
+        "http://www.nmc.cn/rest/findAlarm?pageNo=1&pageSize=20&signaltype=&signallevel=&province="
+    )
+    rows = (data.get("data") or {}).get("provinceAlarms") or []
+    items: list[dict] = []
+    for row in rows:
+        title = (row.get("title") or "").strip()
+        if not title:
+            continue
+        link = row.get("url") or ""
+        if link.startswith("/"):
+            link = "http://www.nmc.cn" + link
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": link,
+                "heat": "",
+                "extra": {"time": row.get("issuetime") or ""},
+            }
+        )
+        if len(items) >= 20:
+            break
+    if not items:
+        raise RuntimeError("empty result")
+    return items
+
+
+def fetch_sports_scores() -> list[dict]:
+    leagues = [
+        ("4328", "英超"),
+        ("4335", "西甲"),
+        ("4332", "意甲"),
+        ("4331", "德甲"),
+        ("4334", "法甲"),
+        ("4387", "NBA"),
+    ]
+    seen: set[str] = set()
+    events: list[dict] = []
+    for league_id, league_name in leagues:
+        for endpoint in ("eventspastleague.php", "eventsnextleague.php"):
+            try:
+                data = get_json(f"https://www.thesportsdb.com/api/v1/json/123/{endpoint}?id={league_id}")
+            except Exception:
+                continue
+            for row in data.get("events") or []:
+                event_id = str(row.get("idEvent") or "")
+                if not event_id or event_id in seen:
+                    continue
+                seen.add(event_id)
+                events.append(
+                    {
+                        "id": event_id,
+                        "title": row.get("strEvent") or "",
+                        "league": league_name,
+                        "home": row.get("strHomeTeam") or "",
+                        "away": row.get("strAwayTeam") or "",
+                        "homeScore": row.get("intHomeScore"),
+                        "awayScore": row.get("intAwayScore"),
+                        "status": row.get("strStatus") or "",
+                        "date": row.get("dateEvent") or "",
+                        "time": row.get("strTime") or "",
+                    }
+                )
+    events.sort(key=lambda item: (item["date"], item["time"]))
+    items: list[dict] = []
+    for event in events[:12]:
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": event["title"],
+                "url": f"https://www.thesportsdb.com/event/{event['id']}",
+                "heat": "",
+                "extra": {
+                    "league": event["league"],
+                    "home": event["home"],
+                    "away": event["away"],
+                    "homeScore": event["homeScore"],
+                    "awayScore": event["awayScore"],
+                    "status": event["status"],
+                    "date": event["date"],
+                    "time": event["time"],
+                },
+            }
+        )
+    if not items:
+        raise RuntimeError("empty result")
+    return items
+
+
+ADAPTERS.update(
+    {
+        "gov-policy": ("CN", fetch_gov_policy),
+        "sports-scores": ("INTL", fetch_sports_scores),
+        "nmc-alarm": ("CN", fetch_nmc_alarm),
+    }
+)
+
+DAILY_SOURCES = set(FEED_META) | set(FINANCE_JSON_SOURCES) | {"sports-scores", "gov-policy"}
 
 
 def write_snapshot(root: Path, source: str, region: str, items: list[dict], now: datetime) -> Path:

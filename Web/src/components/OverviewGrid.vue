@@ -17,7 +17,7 @@ const emit = defineEmits<{
   (e: "select", platform: string): void;
 }>();
 
-type CardKind = "video" | "rich" | "list" | "quote";
+type CardKind = "video" | "rich" | "list" | "quote" | "policy" | "score" | "event";
 
 interface Card {
   id: string;
@@ -97,9 +97,15 @@ const cards = computed<Card[]>(() => {
           ? "video"
           : sourceMeta(p)?.kind === "quote"
             ? "quote"
-            : RICH_PLATFORMS.has(p)
-              ? "rich"
-              : "list",
+            : sourceMeta(p)?.kind === "policy"
+              ? "policy"
+              : sourceMeta(p)?.kind === "score"
+                ? "score"
+                : sourceMeta(p)?.kind === "event"
+                  ? "event"
+                  : RICH_PLATFORMS.has(p)
+                    ? "rich"
+                    : "list",
     }));
 });
 
@@ -316,6 +322,66 @@ function secondLine(id: string, item: SummaryTopItem): string {
             <span class="truncate">{{ item.nickname }}</span>
             <span class="shrink-0 tabular-nums">▶ {{ formatNumber(item.views ?? 0) }}</span>
             <span class="shrink-0 tabular-nums">💬 {{ formatNumber(item.comments ?? 0) }}</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- 政策：标题 + 发文机关/文号/日期 -->
+      <div v-else-if="card.kind === 'policy'" class="mt-3 flex flex-col gap-2.5">
+        <a
+          v-for="item in card.top"
+          :key="item.rank"
+          :href="item.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="block rounded-lg px-1 py-1 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
+        >
+          <div class="text-sm leading-snug text-gray-800 dark:text-gray-100">{{ item.title }}</div>
+          <div class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-gray-400 dark:text-gray-500">
+            <span v-if="item.organ">{{ item.organ }}</span>
+            <span v-if="item.docNo">· {{ item.docNo }}</span>
+            <span v-if="item.date">· {{ item.date }}</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- 赛果：联赛 + 对阵 + 比分/时间 -->
+      <div v-else-if="card.kind === 'score'" class="mt-3 flex flex-col divide-y divide-gray-100 dark:divide-white/5">
+        <a
+          v-for="item in card.top"
+          :key="item.rank"
+          :href="item.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center gap-3 px-1 py-2 first:pt-0 last:pb-0 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
+        >
+          <span class="w-9 shrink-0 text-[11px] text-gray-400 dark:text-gray-500">{{ item.league }}</span>
+          <div class="min-w-0 flex-1">
+            <div class="truncate text-sm text-gray-800 dark:text-gray-100">{{ item.title }}</div>
+            <div class="text-[11px] text-gray-400 dark:text-gray-500">
+              {{ item.status === 'FT' ? '完赛' : [item.date, item.time].filter(Boolean).join(' ') }}
+            </div>
+          </div>
+          <span class="shrink-0 text-sm font-semibold tabular-nums text-gray-900 dark:text-gray-100">
+            {{ item.homeScore !== null && item.homeScore !== undefined ? item.homeScore + ' - ' + item.awayScore : 'vs' }}
+          </span>
+        </a>
+      </div>
+
+      <!-- 事件（气象预警等）：标题 + 时间 -->
+      <div v-else-if="card.kind === 'event'" class="mt-3 flex flex-col gap-2">
+        <a
+          v-for="item in card.top"
+          :key="item.rank"
+          :href="item.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-start gap-2 rounded-lg px-1 py-1 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
+        >
+          <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm leading-snug text-gray-800 dark:text-gray-100">{{ item.title }}</div>
+            <div v-if="item.time" class="text-[11px] text-gray-400 dark:text-gray-500">{{ item.time }}</div>
           </div>
         </a>
       </div>
