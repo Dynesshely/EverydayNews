@@ -123,13 +123,13 @@ jobs:
       contents: write
       actions: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # 需要 rebase + push，shallow clone 在远端有新提交时 rebase 会缺对象
           fetch-depth: 0
 
       - name: Download snapshot artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: artifacts
           pattern: data-*

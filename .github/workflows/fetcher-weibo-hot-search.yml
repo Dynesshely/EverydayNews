@@ -12,16 +12,16 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 1
           persist-credentials: false
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
-      - uses: browser-actions/setup-chrome@v1
+      - uses: browser-actions/setup-chrome@v2
 
       - name: Install dependencies
         run: pip install -r Fetchers/CN/requirements-weibo.txt
@@ -38,7 +38,7 @@ jobs:
         run: python Web/scripts/validate_data.py --news-dir "${{ steps.collect.outputs.dir }}"
 
       - name: Upload snapshot artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: data-weibo
           path: artifact-staging
