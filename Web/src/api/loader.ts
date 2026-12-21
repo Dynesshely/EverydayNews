@@ -42,8 +42,61 @@ export function loadMeta(): Promise<MetaInfo> {
   return fetchJSON<MetaInfo>(DATA_BASE + 'meta.json').then(d => { sessionSet(key, d); return d })
 }
 
+const SUMMARY_TTL = 30 * 60 * 1000
+const SUMMARY_PREFIX = 'everydaynews:summary:'
+
+function readSummaryCache(key: string): DaySummary | null {
+  try {
+    const raw = localStorage.getItem(key)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as { t: number; v: DaySummary }
+    if (!parsed || Date.now() - parsed.t > SUMMARY_TTL) {
+      localStorage.removeItem(key)
+      return null
+    }
+    return parsed.v
+  } catch {
+    return null
+  }
+}
+
+function pruneSummaryCache(keepKey: string) {
+  try {
+    const entries: { key: string; t: number }[] = []
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i)
+      if (!key || !key.startsWith(SUMMARY_PREFIX)) continue
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || '') as { t: number }
+        entries.push({ key, t: parsed.t || 0 })
+      } catch {
+        entries.push({ key, t: 0 })
+      }
+    }
+    entries.sort((a, b) => a.t - b.t)
+    while (entries.length > 5) {
+      const oldest = entries.shift()
+      if (!oldest || oldest.key === keepKey) continue
+      localStorage.removeItem(oldest.key)
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
 export function loadDaySummary(date: string): Promise<DaySummary> {
-  return fetchJSON<DaySummary>(`${DATA_BASE}day/${date}-summary.json`)
+  const key = SUMMARY_PREFIX + date
+  const cached = readSummaryCache(key)
+  if (cached) return Promise.resolve(cached)
+  return fetchJSON<DaySummary>(`${DATA_BASE}day/${date}-summary.json`).then((data) => {
+    try {
+      localStorage.setItem(key, JSON.stringify({ t: Date.now(), v: data }))
+      pruneSummaryCache(key)
+    } catch {
+      /* quota */
+    }
+    return data
+  })
 }
 
 export function loadDay(date: string, platform: string): Promise<DayData> {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useAppStore } from "../stores/app";
-import SnapshotTimeline from "./SnapshotTimeline.vue";
+import { defineAsyncComponent } from "vue";
+const SnapshotTimeline = defineAsyncComponent(() => import("./SnapshotTimeline.vue"));
 import EmptyState from "./EmptyState.vue";
 import LoadingSpinner from "./LoadingSpinner.vue";
 import OverviewGrid from "./OverviewGrid.vue";
@@ -61,11 +62,12 @@ const overviewCount = computed(() => {
         <div v-if="store.dataLoading" class="flex justify-center py-12">
           <n-spin size="medium" />
         </div>
-        <SnapshotTimeline
-          v-else-if="store.dayDataList.length === 1"
-          :day-data="store.dayDataList[0]"
-          @show-trend="onShowTrend"
-        />
+        <Suspense v-else-if="store.dayDataList.length === 1">
+          <SnapshotTimeline :day-data="store.dayDataList[0]" @show-trend="onShowTrend" />
+          <template #fallback>
+            <div class="flex justify-center py-12"><n-spin size="medium" /></div>
+          </template>
+        </Suspense>
         <EmptyState v-else title="无数据" description="该日期没有对应的热搜数据" />
       </template>
     </template>

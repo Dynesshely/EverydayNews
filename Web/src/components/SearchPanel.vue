@@ -12,23 +12,57 @@ const searchQuery = computed({
   set: (value: string) => { store.searchQuery = value },
 })
 const searchFuzzy = ref(true)
+const searchAllHistory = ref(false)
 const searchResults = ref<SearchEntry[]>([])
 const searching = ref(false)
+const searchProgress = ref({ loaded: 0, total: 0 })
 
-let requestId = 0
-const worker = new Worker(new URL('../workers/search.worker.ts', import.meta.url), {
-  type: 'module',
-})
-
-worker.onmessage = (event: MessageEvent<{ id: number; results: SearchEntry[] }>) => {
-  if (event.data.id !== requestId) return
-  searchResults.value = event.data.results
-  store.searchResults = event.data.results
-  searching.value = false
+interface WorkerMessage {
+  id: number
+  results: SearchEntry[]
+  done?: boolean
+  partial?: boolean
+  loaded?: number
+  total?: number
 }
 
-worker.onerror = () => {
-  searching.value = false
+let requestId = 0
+let worker: Worker | null = null
+
+function ensureWorker(): Worker {
+  if (worker) return worker
+  worker = new Worker(new URL('../workers/search.worker.ts', import.meta.url), {
+    type: 'module',
+  })
+  worker.onmessage = (event: MessageEvent<WorkerMessage>) => {
+    const data = event.data
+    if (data.id !== requestId) return
+    searchResults.value = data.results
+    store.searchResults = data.results
+    if (typeof data.loaded === 'number') {
+      searchProgress.value = { loaded: data.loaded, total: data.total ?? 0 }
+    }
+    if (data.done) searching.value = false
+  }
+  worker.onerror = () => {
+    searching.value = false
+  }
+  return worker
+}
+
+/** 把 YYYYMMDD 往前推 N 个月 */
+function monthsAgo(dateKey: string, months: number): string {
+  if (!/^\d{8}$/.test(dateKey)) return ''
+  const date = new Date(
+    Number(dateKey.slice(0, 4)),
+    Number(dateKey.slice(4, 6)) - 1,
+    Number(dateKey.slice(6, 8)),
+  )
+  date.setMonth(date.getMonth() - months)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}${month}${day}`
 }
 
 const scopePlatforms = computed<string[]>(() =>
@@ -46,8 +80,10 @@ const scopeLabel = computed(() => {
 function getChunkKeys(): string[] {
   if (!store.index) return []
   const allowed = new Set(scopePlatforms.value)
+  const cutoff = searchAllHistory.value ? '' : monthsAgo(store.latestDate, 12)
   const keys = new Set<string>()
   for (const [date, dayPlatforms] of Object.entries(store.index.days)) {
+    if (cutoff && date < cutoff) continue
     for (const plat of Object.keys(dayPlatforms)) {
       if (!allowed.has(plat)) continue
       keys.add(searchChunkKey(plat, date))
@@ -56,29 +92,53 @@ function getChunkKeys(): string[] {
   return [...keys]
 }
 
+function resetResults() {
+  searchResults.value = []
+  store.searchResults = []
+  searching.value = false
+  searchProgress.value = { loaded: 0, total: 0 }
+  // 让 worker 停掉还在加载的旧请求
+  requestId += 1
+  worker?.postMessage({
+    id: requestId,
+    cancel: true,
+    query: '',
+    fuzzy: false,
+    chunkKeys: [],
+    version: '',
+  })
+}
+
 function doSearch() {
   const q = searchQuery.value.trim()
-  if (!q) {
-    searchResults.value = []
-    store.searchResults = []
-    searching.value = false
+  // 单字中文仍然允许；其余情况至少两个字，避免用 1 个字母扫全部历史
+  const tooShort = q.length < 2 && !/^[\u3400-\u9fff]$/.test(q)
+  if (!q || tooShort) {
+    resetResults()
     return
   }
   const chunkKeys = getChunkKeys()
   if (!chunkKeys.length) {
-    searchResults.value = []
-    searching.value = false
+    resetResults()
     return
   }
   searching.value = true
+  searchProgress.value = { loaded: 0, total: chunkKeys.length }
   requestId += 1
-  worker.postMessage({ id: requestId, query: q, fuzzy: searchFuzzy.value, chunkKeys })
+  ensureWorker().postMessage({
+    id: requestId,
+    query: q,
+    fuzzy: searchFuzzy.value,
+    chunkKeys,
+    version: store.meta?.dateRange?.[1] ?? '',
+  })
 }
 
 const debouncedSearch = useDebounceFn(doSearch, 300)
 
 watch(searchQuery, () => debouncedSearch())
 watch(searchFuzzy, () => debouncedSearch())
+watch(searchAllHistory, () => debouncedSearch())
 watch(
   () => [store.currentPlatform, store.currentGroup],
   () => {
@@ -100,16 +160,16 @@ function handleResultClick(entry: SearchEntry) {
       </h2>
       <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
         在<b>当前范围</b>内检索历史热搜标题，点击结果可跳转到对应日期与平台。
-        搜索范围：{{ scopeLabel }}。
+        搜索范围：{{ scopeLabel }} · {{ searchAllHistory ? '全部历史' : '近 12 个月' }}。
       </p>
       <p class="sr-only" role="status" aria-live="polite">
-        {{ searching ? '搜索中…' : searchQuery.trim() ? `找到 ${searchResults.length} 条结果` : '' }}
+        {{ searching ? `搜索中…已加载 ${searchProgress.loaded}/${searchProgress.total} 个分块` : searchQuery.trim() ? `找到 ${searchResults.length} 条结果` : '' }}
       </p>
       <p
         v-if="store.currentPlatform === 'all' && store.visiblePlatformIds.length > 5"
         class="mt-1 text-xs text-amber-600 dark:text-amber-400"
       >
-        范围较大时会加载较多索引分块（全部 24 个平台约 120 MB）；想更快可以先用上面的平台选择器选一个平台。
+        范围较大时会加载较多索引分块；想更快可以先用上面的平台选择器选一个平台，或把范围切到「近 12 个月」。
       </p>
 
       <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -126,23 +186,37 @@ function handleResultClick(entry: SearchEntry) {
             <n-icon :size="18"><Search /></n-icon>
           </template>
         </n-input>
-        <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-          <span class="text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap">
-            匹配方式
-          </span>
-          <n-switch v-model:value="searchFuzzy" size="medium">
-            <template #checked><span class="text-xs font-medium text-white">模糊匹配</span></template>
-            <template #unchecked><span class="text-xs font-medium text-gray-700 dark:text-gray-100">精确匹配</span></template>
-          </n-switch>
+        <div class="flex flex-wrap items-center gap-3 shrink-0 self-end sm:self-auto">
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap">
+              匹配方式
+            </span>
+            <n-switch v-model:value="searchFuzzy" size="medium">
+              <template #checked><span class="text-xs font-medium text-white">模糊匹配</span></template>
+              <template #unchecked><span class="text-xs font-medium text-gray-700 dark:text-gray-100">精确匹配</span></template>
+            </n-switch>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap">
+              范围
+            </span>
+            <n-switch v-model:value="searchAllHistory" size="medium">
+              <template #checked><span class="text-xs font-medium text-white">全部历史</span></template>
+              <template #unchecked><span class="text-xs font-medium text-gray-700 dark:text-gray-100">近 12 个月</span></template>
+            </n-switch>
+          </div>
         </div>
       </div>
+      <p v-if="searching" class="mt-2 text-xs text-gray-400 dark:text-gray-500">
+        已加载 {{ searchProgress.loaded }}/{{ searchProgress.total }} 个分块…
+      </p>
     </div>
 
     <div
       v-if="searchResults.length > 0 || (searchQuery.trim().length >= 1 || searching)"
       class="px-3 pb-3 sm:px-4 sm:pb-4"
     >
-      <n-spin :show="searching" size="small">
+      <n-spin :show="searching && searchResults.length === 0" size="small">
         <div
           v-if="searchResults.length > 0"
           class="max-h-96 overflow-y-auto rounded-xl border border-gray-100 dark:border-white/10
