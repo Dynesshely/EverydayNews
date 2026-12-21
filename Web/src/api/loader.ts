@@ -29,21 +29,21 @@ function sessionSet(key: string, value: unknown) {
 }
 
 export function loadIndex(): Promise<IndexData> {
-  const key = 'everydaynews:index'
+  const key = 'everydaynews:index:v3'
   const cached = sessionGet<IndexData>(key)
   if (cached) return Promise.resolve(cached)
   return fetchJSON<IndexData>(DATA_BASE + 'index.json').then(d => { sessionSet(key, d); return d })
 }
 
 export function loadMeta(): Promise<MetaInfo> {
-  const key = 'everydaynews:meta'
+  const key = 'everydaynews:meta:v3'
   const cached = sessionGet<MetaInfo>(key)
   if (cached) return Promise.resolve(cached)
   return fetchJSON<MetaInfo>(DATA_BASE + 'meta.json').then(d => { sessionSet(key, d); return d })
 }
 
 const SUMMARY_TTL = 30 * 60 * 1000
-const SUMMARY_PREFIX = 'everydaynews:summary:v2:'
+const SUMMARY_PREFIX = 'everydaynews:summary:v3:'
 
 function readSummaryCache(key: string): DaySummary | null {
   try {

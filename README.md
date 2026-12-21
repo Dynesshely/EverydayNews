@@ -1,7 +1,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
-  <img alt="EverydayNews — 67 个平台热搜的自动采集、归档与可视化" src="assets/banner-light.svg" width="100%">
+  <img alt="EverydayNews — 78 个平台热搜的自动采集、归档与可视化" src="assets/banner-light.svg" width="100%">
 </picture>
 
 <p align="center">
@@ -25,7 +25,7 @@
 
 ## 概览
 
-**EverydayNews** 是一个面向中文互联网热搜榜的自动化归档项目：约每 8 小时抓取一次，覆盖 **国内 / 国际 / 媒体 / 学术** 四组共 **67 个来源**（百度、微博、B 站、知乎、今日头条、中国新闻网、BBC、纽约时报、Hacker News、GitHub Trending、arXiv、Nature 等），把每次快照以 CSV 落进 Git 仓库，再由前端构建脚本转成 JSON，最终以 SPA 的形式提供浏览、检索、趋势回看与分享海报。
+**EverydayNews** 是一个面向中文互联网热搜榜的自动化归档项目：约每 8 小时抓取一次，覆盖 **国内 / 国际 / 媒体 / 财经 / 学术** 五组共 **78 个来源**（百度、微博、B 站、中国新闻网、BBC、纽约时报、CNBC、新浪财经、Hacker News、GitHub Trending、arXiv、Nature 等），把每次快照以 CSV 落进 Git 仓库，再由前端构建脚本转成 JSON，最终以 SPA 的形式提供浏览、检索、趋势回看与分享海报。
 
 它想解决的问题很简单——热搜是**易逝**的。榜单刷新之后，当天上过什么、排到第几、热度多少，就没有地方能完整查到了。这里把「每小时都在变」的东西固化成可按天翻阅的档案。
 
@@ -33,15 +33,16 @@
 | --- | --- |
 | 采集频率 | 约每 8 小时一次（每 2 小时检查一次，错过的档会自动补抓） |
 | 覆盖日期 | 2023-10-16 起，已归档 **1163 天** |
-| 条目总量 | **888,789 条**（国内 23 / 国际 17 / 媒体 14 / 学术 13 个来源） |
+| 条目总量 | **891,179 条**（国内 23 / 国际 17 / 媒体 14 / 财经 11 / 学术 13 个来源） |
 | 数据格式 | 原始归档 CSV，前端数据 JSON |
 
 **主要功能**
 
-- **首页概览**：最新日期的全部平台速览卡（每源 Top 5 / 封面网格），按国内 / 国际 / 媒体 / 学术分组
+- **首页概览**：最新日期的全部平台速览卡（每源 Top 5 / 封面网格），按国内 / 国际 / 媒体 / 财经 / 学术分组
 - **日期浏览**：按天翻看历史快照，仅开放有数据的日期
 - **媒体速览**：新增「媒体」分组，按国家/媒体展示当天要闻（官方 RSS，每天 1 次）
-- **平台筛选**：全部 / 国内 / 国际 / 媒体 / 学术 + 单平台视图，单平台展示全量条目
+- **财经速览**：新增「财经」分组，资讯 + 行情/指标两种卡片（指数、汇率、商品、美债、加密、宏观）
+- **平台筛选**：全部 / 国内 / 国际 / 媒体 / 财经 / 学术 + 单平台视图，单平台展示全量条目
 - **全文检索**：客户端分块索引，精确匹配走子串扫描、模糊匹配走 Fuse.js；分块并发加载、可取消、结果渐进出现，并按平台 + 标题去重
 - **趋势回看**：点任意标题查看该话题在历史快照中的排名变化（ECharts）
 - **分享海报**：右下角 FAB / 卡片分享按钮，生成带二维码的整页或单平台海报（PNG）
@@ -57,7 +58,7 @@
 flowchart LR
   cron["GitHub Actions<br/>每 2 小时检查一次"] --> gate{"距上次快照 ≥ 7h？"}
   gate -->|"否"| skip["跳过，不占 runner"]
-  gate -->|"是"| fetchers["Fetchers<br/>国内 / 国际 / 媒体 / 学术"]
+  gate -->|"是"| fetchers["Fetchers<br/>国内 / 国际 / 媒体 / 财经 / 学术"]
   fetchers --> archive["News/CN · INTL<br/>CSV + 归档"]
   archive --> build["build-index.py<br/>CSV → JSON"]
   build --> spa["Vue 3 SPA"]
@@ -68,7 +69,7 @@ flowchart LR
 | --- | --- | --- |
 | [`launcher-cn.yml`](.github/workflows/launcher-cn.yml) | 定时（`17 */2 * * *` UTC，每 2 小时）+ 手动 | 先用 due job 判断距上次快照是否已满 7 小时，到期才调用抓取工作流，最后合并成一次提交 |
 | [`fetcher-*.yml`](.github/workflows) | 由 launcher 调用 / 手动 | 单平台抓取；只读仓库，产物以 artifact 交给 merge job |
-| [`fetcher-more.yml`](.github/workflows/fetcher-more.yml) | 由 launcher 调用 / 手动 | 国内扩展源 + 国际 17 源 + 媒体 14 源 + 学术 13 源（`Fetchers/fetch_more_sources.py`） |
+| [`fetcher-more.yml`](.github/workflows/fetcher-more.yml) | 由 launcher 调用 / 手动 | 国内扩展源 + 国际 17 源 + 媒体 14 源 + 财经 11 源 + 学术 13 源（`Fetchers/fetch_more_sources.py`） |
 | [`build-web.yml`](.github/workflows/build-web.yml) | push `main` / 数据提交后由 launcher 触发 / 手动 | 生成 JSON、校验、构建 SPA、发布到 Pages |
 | [`ci.yml`](.github/workflows/ci.yml) | PR / push `main`（按 paths 过滤）/ 手动 | pytest、ruff、`actionlint`、前端构建（含 vue-tsc） |
 
@@ -145,15 +146,16 @@ CSV      Git        JSON        SPA
 | 百度热搜 | `fetcher-baidu-hot-search-v2.py` | `top.baidu.com` API | HTTP GET + JSON 解析 | ~50 |
 | 微博热搜 | `fetcher-weibo-hot-search.py` | `s.weibo.com/top/summary` | Selenium + BeautifulSoup | ~50 |
 | B 站热门 | `fetcher-bilibili-hot-videos.py` | `api.bilibili.com` 热门接口 | HTTP GET 分页（×10 页） | 200 |
-| 扩展源（国内 20 / 国际 17 / 媒体 14 / 学术 13） | `fetch_more_sources.py` | 见根目录 `sources.json` | HTTP / RSS / 第三方 API | 动态 |
+| 扩展源（国内 20 / 国际 17 / 媒体 14 / 财经 11 / 学术 13） | `fetch_more_sources.py` | 见根目录 `sources.json` | HTTP / RSS / 第三方 API | 动态 |
 
 **扩展数据源**
 
-基础三源之外还有 **64 个扩展源**（统一由 `Fetchers/fetch_more_sources.py` 抓取，CSV 列为 `rank,title,url,heat,extra`，源元数据在仓库根 `sources.json`）：
+基础三源之外还有 **75 个扩展源**（统一由 `Fetchers/fetch_more_sources.py` 抓取，CSV 列为 `rank,title,url,heat,extra`，源元数据在仓库根 `sources.json`）：
 
 - 国内：知乎热榜、今日头条热榜、B 站热搜词、36Kr 热榜、腾讯新闻热榜、网易新闻热榜、贴吧热议、掘金热榜、V2EX 热帖、东方财富人气榜、网易云音乐飙升榜、B 站全站排行榜、豆瓣热门电影、知乎日报、QQ 音乐热歌榜、虎扑热帖、什么值得买、IT之家、澎湃新闻、财联社
 - 国际（`News/INTL/`）：Hacker News、Google Trends、Wikipedia、GitHub Trending、Bluesky、Mastodon、Lobsters、Stack Overflow、DEV Community、HF Daily Papers、Apple 榜单、Steam 热销、Netflix Top 10、Yahoo! Japan、Google News、PTT 热门看板、Yahoo 奇摩新闻
 - 媒体（`News/CN` / `News/INTL`，官方 RSS，每天 1 次）：中国新闻网、纽约时报、NPR、BBC、卫报、世界报、France 24、DW、明镜、国家报、朝日新闻、The Hindu、Korea Herald、Al Jazeera
+- 财经（`News/CN` / `News/INTL`）：CNBC、WSJ、MarketWatch、FT、ECB、新浪财经、华尔街见闻（资讯）；市场行情（新浪）、美债收益率、World Bank、CoinGecko（指标）
 - 学术（`News/INTL/`，界面「学术」分组）：arXiv 最新（cs.AI）、bioRxiv、medRxiv、Nature、Science、PNAS、Nature Communications、eLife、PubMed Trending、OpenAlex 高被引、Crossref 最新、ChinaXiv 最新、NCPSSD 最新文献
 
 **2. 归档（`News/CN/`）**
@@ -223,19 +225,19 @@ type NewsItem = BaiduNewsItem | WeiboNewsItem | BilibiliNewsItem
 Web/
 ├── scripts/build-index.py       CSV → JSON 预处理
 ├── public/data/                 生成的数据（不入库）
-├── public/icons/                67 个平台图标（B 站 / GitHub / PTT / 媒体等有特殊处理）
+├── public/icons/                78 个平台图标（B 站 / GitHub / PTT / 媒体 / 财经等有特殊处理）
 ├── public/favicon.svg           品牌 logo / 站点 favicon
 └── src/
     ├── api/loader.ts            带缓存的 JSON 加载器（index/meta sessionStorage、summary localStorage）
     ├── stores/app.ts            Pinia：日期 / 分组 / 平台 / 主题 / 数据加载 / URL 恢复 / 请求序号
     ├── types/index.ts           NewsItem、DaySummary 等类型定义
     ├── utils/format.ts          日期、数字、平台名格式化
-    ├── utils/sources.ts         67 个源的注册表（label / group / color / heatLabel）+ 搜索分块键
+    ├── utils/sources.ts         78 个源的注册表（label / group / color / heatLabel）+ 搜索分块键
     ├── workers/search.worker.ts 搜索 Worker（v2 分块解码、并发 + 取消 + 渐进结果 + IndexedDB 缓存）
     ├── components/
     │   ├── AppHeader.vue        品牌头 + 统计 + 主题切换
     │   ├── AppFooter.vue        页脚（统计、仓库链接、访问计数）
-    │   ├── PlatformTabs.vue     分组 tab（全部 / 国内 / 国际 / 媒体 / 学术）+ 平台下拉
+    │   ├── PlatformTabs.vue     分组 tab（全部 / 国内 / 国际 / 媒体 / 财经 / 学术）+ 平台下拉
     │   ├── DateNavigator.vue    日期选择（仅开放有数据的日期）+「最新」
     │   ├── SearchPanel.vue      检索面板（范围跟随当前分组/平台）
     │   ├── DayView.vue          速览网格 / 单平台的编排层（表格异步加载）

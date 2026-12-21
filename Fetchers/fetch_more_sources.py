@@ -1339,10 +1339,10 @@ ADAPTERS = {
 }
 
 
-MEDIA_META = {
+FEED_META = {
     key: value
     for key, value in json.loads((ROOT / "sources.json").read_text(encoding="utf-8")).items()
-    if value.get("group") == "media" and value.get("feed")
+    if value.get("group") in ("media", "finance") and value.get("feed")
 }
 
 
@@ -1356,7 +1356,7 @@ def _element_text(element: ET.Element) -> str:
 
 def fetch_media(source: str) -> list[dict]:
     """通用 RSS 2.0 / Atom / RDF 解析：只取标题、链接、发布时间与栏目。"""
-    meta = MEDIA_META[source]
+    meta = FEED_META[source]
     root = ET.fromstring(http_get(meta["feed"]))
     entries = [element for element in root.iter() if _local(element.tag) in ("item", "entry")]
     items: list[dict] = []
@@ -1404,8 +1404,286 @@ def fetch_media(source: str) -> list[dict]:
     return items
 
 
-for _source, _meta in MEDIA_META.items():
+for _source, _meta in FEED_META.items():
     ADAPTERS[_source] = (_meta.get("dir", "INTL"), (lambda sid=_source: fetch_media(sid)))
+
+
+FINANCE_JSON_SOURCES: dict[str, str] = {
+    "sina-finance": "CN",
+    "wallstreetcn": "CN",
+    "sina-quotes": "CN",
+    "treasury": "INTL",
+    "worldbank": "INTL",
+    "coingecko": "INTL",
+}
+
+SINA_QUOTES = [
+    ("sh000001", "上证指数", "点", "a"),
+    ("sz399001", "深证成指", "点", "a"),
+    ("sz399006", "创业板指", "点", "a"),
+    ("hkHSI", "恒生指数", "点", "hk"),
+    ("int_dji", "道琼斯", "点", "int"),
+    ("int_nasdaq", "纳斯达克", "点", "int"),
+    ("int_sp500", "标普 500", "点", "int"),
+    ("fx_susdcny", "美元/人民币", "", "fx"),
+    ("hf_GC", "COMEX 黄金", "美元/盎司", "hf"),
+    ("hf_CL", "NYMEX 原油", "美元/桶", "hf"),
+]
+
+
+def _num(value: str) -> float:
+    try:
+        return float((value or "").replace(",", ""))
+    except ValueError:
+        return 0.0
+
+
+def _fmt_money(value: float, digits: int = 2) -> str:
+    return f"{value:,.{digits}f}"
+
+
+def _pct_text(current: float, previous: float) -> str:
+    if not previous:
+        return ""
+    change = (current - previous) / previous * 100
+    return f"{change:+.2f}%"
+
+
+def fetch_sina_finance() -> list[dict]:
+    data = get_json("https://feed.mix.sina.com.cn/api/roll/get?pageid=153&lid=2516&k=&num=20&page=1")
+    rows = data.get("result", {}).get("data", [])
+    items: list[dict] = []
+    for row in rows:
+        title = (row.get("title") or "").strip()
+        url = (row.get("url") or "").strip()
+        if not title or not url:
+            continue
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": url,
+                "heat": "",
+                "extra": {"published": row.get("intime") or "", "source": row.get("media_name") or "新浪财经"},
+            }
+        )
+        if len(items) >= 20:
+            break
+    if not items:
+        raise RuntimeError("empty result")
+    return items
+
+
+def fetch_wallstreetcn() -> list[dict]:
+    data = get_json("https://api-one-wscn.awtmt.com/apiv1/content/lives?channel=global-channel&limit=20")
+    rows = data.get("data", {}).get("items", [])
+    items: list[dict] = []
+    for row in rows:
+        title = (row.get("title") or "").strip()
+        if not title:
+            title = " ".join((row.get("content_text") or "").split())[:80]
+        url = (row.get("uri") or "").strip()
+        if not title or not url:
+            continue
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": url,
+                "heat": "",
+                "extra": {"published": row.get("display_time") or "", "source": "华尔街见闻"},
+            }
+        )
+        if len(items) >= 20:
+            break
+    if not items:
+        raise RuntimeError("empty result")
+    return items
+
+
+def _parse_sina_quote(code: str, kind: str, text: str) -> tuple[str, float, str, str] | None:
+    parts = [piece.strip() for piece in text.split(",")]
+    if len(parts) < 4:
+        return None
+    if kind == "a":
+        name, current, previous = parts[0], _num(parts[3]), _num(parts[2])
+        stamp = f"{parts[30]} {parts[31]}" if len(parts) > 31 else ""
+        return name, current, _pct_text(current, previous), stamp
+    if kind == "hk":
+        name, current, pct = parts[1], _num(parts[6]), _num(parts[8])
+        stamp = f"{parts[17]} {parts[18]}" if len(parts) > 18 else ""
+        return name, current, f"{pct:+.2f}%" if pct else "", stamp
+    if kind == "int":
+        name, current, pct = parts[0], _num(parts[1]), _num(parts[3])
+        return name, current, f"{pct:+.2f}%", ""
+    if kind == "fx":
+        name, current, pct = parts[9], _num(parts[8]), _num(parts[10])
+        return name, current, f"{pct:+.2f}%", parts[0]
+    if kind == "hf":
+        name, current, previous = parts[13], _num(parts[0]), _num(parts[3])
+        stamp = f"{parts[12]} {parts[6]}" if len(parts) > 12 else ""
+        return name, current, _pct_text(current, previous), stamp
+    return None
+
+
+def fetch_sina_quotes() -> list[dict]:
+    codes = ",".join(code for code, _, _, _ in SINA_QUOTES)
+    raw = http_get(
+        "https://hq.sinajs.cn/list=" + codes,
+        headers={"Referer": "https://finance.sina.com.cn/"},
+    )
+    lines = raw.decode("gbk", "replace").splitlines()
+    mapping = {code: (label, unit, kind) for code, label, unit, kind in SINA_QUOTES}
+    items: list[dict] = []
+    for line in lines:
+        if '="' not in line:
+            continue
+        head, body = line.split('="', 1)
+        code = head.replace("var hq_str_", "").strip()
+        if code not in mapping:
+            continue
+        label, unit, kind = mapping[code]
+        parsed = _parse_sina_quote(code, kind, body.split('"')[0])
+        if not parsed:
+            continue
+        _, current, pct, stamp = parsed
+        digits = 4 if kind == "fx" else 2
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": label,
+                "url": "https://finance.sina.com.cn/",
+                "heat": "",
+                "extra": {
+                    "value": _fmt_money(current, digits),
+                    "change": pct,
+                    "time": stamp,
+                    "unit": unit,
+                },
+            }
+        )
+    if not items:
+        raise RuntimeError("empty result")
+    return items
+
+
+def fetch_treasury() -> list[dict]:
+    url = (
+        "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+        "daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve"
+        "&field_tdr_date_value=2026&page&_format=csv"
+    )
+    raw = http_get(url, headers={"User-Agent": UA})
+    rows = list(csv.reader(raw.decode("utf-8", "replace").splitlines()))
+    if len(rows) < 2:
+        raise RuntimeError("empty treasury csv")
+    header, latest = rows[0], rows[1]
+    previous = rows[2] if len(rows) > 2 else None
+    wanted = [("10 Yr", "10Y 美债收益率"), ("2 Yr", "2Y 美债收益率"), ("30 Yr", "30Y 美债收益率")]
+    items: list[dict] = []
+    for column, label in wanted:
+        if column not in header:
+            continue
+        index = header.index(column)
+        try:
+            value = float(latest[index])
+        except (ValueError, IndexError):
+            continue
+        change = ""
+        if previous:
+            try:
+                delta = (value - float(previous[index])) * 100
+                change = f"{delta:+.0f}bp"
+            except (ValueError, IndexError):
+                change = ""
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": label,
+                "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+                "heat": "",
+                "extra": {"value": f"{value:.2f}%", "change": change, "time": latest[0], "unit": "%"},
+            }
+        )
+    if not items:
+        raise RuntimeError("empty result")
+    return items
+
+
+def fetch_worldbank() -> list[dict]:
+    indicators = [
+        ("NY.GDP.MKTP.CD", "中国 GDP", "万亿美元", 1e12, 2),
+        ("SP.POP.TOTL", "中国人口", "亿人", 1e8, 2),
+        ("SL.UEM.TOTL.ZS", "中国失业率", "%", 1, 1),
+    ]
+    items: list[dict] = []
+    for code, label, unit, scale, digits in indicators:
+        data = get_json(
+            f"https://api.worldbank.org/v2/country/CN/indicator/{code}?format=json&per_page=5"
+        )
+        if not isinstance(data, list) or len(data) < 2:
+            continue
+        row = next((entry for entry in data[1] if entry.get("value") is not None), None)
+        if not row:
+            continue
+        value = row["value"] / scale
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": label,
+                "url": f"https://data.worldbank.org/indicator/{code}?locations=CN",
+                "heat": "",
+                "extra": {"value": _fmt_money(value, digits), "change": "", "time": row.get("date", ""), "unit": unit},
+            }
+        )
+    if not items:
+        raise RuntimeError("empty result")
+    return items
+
+
+def fetch_coingecko() -> list[dict]:
+    data = get_json(
+        "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true"
+    )
+    labels = [("bitcoin", "BTC"), ("ethereum", "ETH")]
+    items: list[dict] = []
+    for coin, label in labels:
+        entry = data.get(coin)
+        if not entry:
+            continue
+        price = _num(str(entry.get("usd", "")))
+        change = entry.get("usd_24h_change")
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": label,
+                "url": f"https://www.coingecko.com/en/coins/{coin}",
+                "heat": "",
+                "extra": {
+                    "value": f"${_fmt_money(price, 0)}",
+                    "change": f"{change:+.2f}%" if isinstance(change, (int, float)) else "",
+                    "time": "",
+                    "unit": "",
+                },
+            }
+        )
+    if not items:
+        raise RuntimeError("empty result")
+    return items
+
+
+ADAPTERS.update(
+    {
+        "sina-finance": ("CN", fetch_sina_finance),
+        "wallstreetcn": ("CN", fetch_wallstreetcn),
+        "sina-quotes": ("CN", fetch_sina_quotes),
+        "treasury": ("INTL", fetch_treasury),
+        "worldbank": ("INTL", fetch_worldbank),
+        "coingecko": ("INTL", fetch_coingecko),
+    }
+)
+
+DAILY_SOURCES = set(FEED_META) | set(FINANCE_JSON_SOURCES)
 
 
 def write_snapshot(root: Path, source: str, region: str, items: list[dict], now: datetime) -> Path:
@@ -1444,7 +1722,7 @@ def main(argv=None) -> int:
     for source, (region, fetch) in ADAPTERS.items():
         if only and source not in only:
             continue
-        if source in MEDIA_META and not args.force:
+        if source in DAILY_SOURCES and not args.force:
             today_dir = root / "News" / region / f"{now:%Y}" / f"{now:%m%d}"
             if today_dir.exists() and any(today_dir.glob(f"{source}.*.csv")):
                 print(f"[skip] {source}: 今天已抓取", flush=True)
