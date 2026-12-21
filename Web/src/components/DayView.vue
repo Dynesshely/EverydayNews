@@ -20,6 +20,7 @@ const isOverview = computed(() => store.currentPlatform === "all");
 const overviewTitle = computed(() => {
   if (store.currentGroup === "cn") return "国内平台";
   if (store.currentGroup === "intl") return "国际平台";
+  if (store.currentGroup === "media") return "主流媒体";
   if (store.currentGroup === "academic") return "学术前沿";
   return "全部平台";
 });
