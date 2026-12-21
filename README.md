@@ -1,7 +1,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
-  <img alt="EverydayNews — 百度 / 微博 / Bilibili 热搜的自动采集、归档与可视化" src="assets/banner-light.svg" width="100%">
+  <img alt="EverydayNews — 53 个平台热搜的自动采集、归档与可视化" src="assets/banner-light.svg" width="100%">
 </picture>
 
 <p align="center">
@@ -25,25 +25,26 @@
 
 ## 概览
 
-**EverydayNews** 是一个面向中文互联网热搜榜的自动化归档项目：每天定时抓取 **百度热搜 / 微博热搜 / B 站热门视频**，并扩展了知乎热榜、今日头条热榜、36Kr 热榜与一批国际榜单（Hacker News、Google Trends、Wikipedia 等），把每次快照以 CSV 落进 Git 仓库，再由前端构建脚本转成 JSON，最终以 SPA 的形式提供浏览、检索与趋势回看。
+**EverydayNews** 是一个面向中文互联网热搜榜的自动化归档项目：约每 8 小时抓取一次，覆盖 **国内 / 国际 / 学术** 三组共 **53 个来源**（百度、微博、B 站、知乎、今日头条、Hacker News、GitHub Trending、arXiv、Nature 等），把每次快照以 CSV 落进 Git 仓库，再由前端构建脚本转成 JSON，最终以 SPA 的形式提供浏览、检索、趋势回看与分享海报。
 
 它想解决的问题很简单——热搜是**易逝**的。榜单刷新之后，当天上过什么、排到第几、热度多少，就没有地方能完整查到了。这里把「每小时都在变」的东西固化成可按天翻阅的档案。
 
 | 项目 | 数据 |
 | --- | --- |
 | 采集频率 | 约每 8 小时一次（每 2 小时检查一次，错过的档会自动补抓） |
-| 覆盖日期 | 2023-10-16 起，已归档 **1162 天** |
-| 条目总量 | **878,574 条**（百度 ~50 + 微博 ~50 + B 站 200 / 次，另有 21 个新源） |
+| 覆盖日期 | 2023-10-16 起，已归档 **1163 天** |
+| 条目总量 | **886,273 条**（国内 23 / 国际 17 / 学术 13 个来源） |
 | 数据格式 | 原始归档 CSV，前端数据 JSON |
 
 **主要功能**
 
-- **首页概览**：最新日期的三个平台榜单卡片，百度 / 微博展示各时段 Top 5，B 站展示封面网格
+- **首页概览**：最新日期的全部平台速览卡（每源 Top 5 / 封面网格），按国内 / 国际 / 学术分组
 - **日期浏览**：按天翻看历史快照，仅开放有数据的日期
-- **平台筛选**：全部 / 百度 / 微博 / B 站分栏，单平台视图展示全量条目
-- **全文检索**：基于 Fuse.js 的客户端模糊搜索，结果按日期与匹配度排序
+- **平台筛选**：全部 / 国内 / 国际 / 学术 + 单平台视图，单平台展示全量条目
+- **全文检索**：客户端分块索引，精确匹配走子串扫描、模糊匹配走 Fuse.js；分块并发加载、可取消、结果渐进出现，并按平台 + 标题去重
 - **趋势回看**：点任意标题查看该话题在历史快照中的排名变化（ECharts）
-- **亮 / 暗主题**：跟随系统或手动切换，线性图表与表格配色同步
+- **分享海报**：右下角 FAB / 卡片分享按钮，生成带二维码的整页或单平台海报（PNG）
+- **亮 / 暗主题**：跟随系统或手动切换，图表、图标与海报配色同步
 
 > 在线地址：<https://dynesshely.github.io/EverydayNews/>
 
@@ -55,8 +56,8 @@
 flowchart LR
   cron["GitHub Actions<br/>每 2 小时检查一次"] --> gate{"距上次快照 ≥ 7h？"}
   gate -->|"否"| skip["跳过，不占 runner"]
-  gate -->|"是"| fetchers["Fetchers<br/>百度 / 微博 / B 站"]
-  fetchers --> archive["News/CN/&lt;年&gt;/&lt;月日&gt;/<br/>CSV + HTML 归档"]
+  gate -->|"是"| fetchers["Fetchers<br/>国内 / 国际 / 学术"]
+  fetchers --> archive["News/CN · INTL<br/>CSV + 归档"]
   archive --> build["build-index.py<br/>CSV → JSON"]
   build --> spa["Vue 3 SPA"]
   spa --> pages["GitHub Pages"]
@@ -66,11 +67,11 @@ flowchart LR
 | --- | --- | --- |
 | [`launcher-cn.yml`](.github/workflows/launcher-cn.yml) | 定时（`17 */2 * * *` UTC，每 2 小时）+ 手动 | 先用 due job 判断距上次快照是否已满 7 小时，到期才调用抓取工作流，最后合并成一次提交 |
 | [`fetcher-*.yml`](.github/workflows) | 由 launcher 调用 / 手动 | 单平台抓取；只读仓库，产物以 artifact 交给 merge job |
-| [`fetcher-more.yml`](.github/workflows/fetcher-more.yml) | 由 launcher 调用 / 手动 | 新增的国内 4 源 + 国际 17 源（`Fetchers/fetch_more_sources.py`） |
+| [`fetcher-more.yml`](.github/workflows/fetcher-more.yml) | 由 launcher 调用 / 手动 | 国内扩展源 + 国际 17 源 + 学术 13 源（`Fetchers/fetch_more_sources.py`） |
 | [`build-web.yml`](.github/workflows/build-web.yml) | push `main` / 数据提交后由 launcher 触发 / 手动 | 生成 JSON、校验、构建 SPA、发布到 Pages |
 | [`ci.yml`](.github/workflows/ci.yml) | PR / push `main`（按 paths 过滤）/ 手动 | pytest、ruff、`actionlint`、前端构建（含 vue-tsc） |
 
-一次完整发布包含三步：
+一次完整发布包含四步：
 
 1. **判定**：`launcher-cn` 每 2 小时被唤起一次，`due` job 读取 `data-status.json`，距上次快照不足 7 小时就直接跳过（下游 job 不启动）；
 2. **抓取**：到期时三个 fetcher 并行抓取，产物上传为 artifact，不再写 Git 分支，也不需要写权限；
@@ -143,10 +144,11 @@ CSV      Git        JSON        SPA
 | 百度热搜 | `fetcher-baidu-hot-search-v2.py` | `top.baidu.com` API | HTTP GET + JSON 解析 | ~50 |
 | 微博热搜 | `fetcher-weibo-hot-search.py` | `s.weibo.com/top/summary` | Selenium + BeautifulSoup | ~50 |
 | B 站热门 | `fetcher-bilibili-hot-videos.py` | `api.bilibili.com` 热门接口 | HTTP GET 分页（×10 页） | 200 |
+| 扩展源（国内 20 / 国际 17 / 学术 13） | `fetch_more_sources.py` | 见根目录 `sources.json` | HTTP / RSS / 第三方 API | 动态 |
 
 **扩展数据源**
 
-2026-12 起新增（统一由 `Fetchers/fetch_more_sources.py` 抓取，CSV 列为 `rank,title,url,heat,extra`，源元数据在仓库根 `sources.json`）：
+基础三源之外还有 **50 个扩展源**（统一由 `Fetchers/fetch_more_sources.py` 抓取，CSV 列为 `rank,title,url,heat,extra`，源元数据在仓库根 `sources.json`）：
 
 - 国内：知乎热榜、今日头条热榜、B 站热搜词、36Kr 热榜、腾讯新闻热榜、网易新闻热榜、贴吧热议、掘金热榜、V2EX 热帖、东方财富人气榜、网易云音乐飙升榜、B 站全站排行榜、豆瓣热门电影、知乎日报、QQ 音乐热歌榜、虎扑热帖、什么值得买、IT之家、澎湃新闻、财联社
 - 国际（`News/INTL/`）：Hacker News、Google Trends、Wikipedia、GitHub Trending、Bluesky、Mastodon、Lobsters、Stack Overflow、DEV Community、HF Daily Papers、Apple 榜单、Steam 热销、Netflix Top 10、Yahoo! Japan、Google News、PTT 热门看板、Yahoo 奇摩新闻
@@ -163,7 +165,7 @@ News/CN/{YYYY}/{MMDD}/
 
 `{minutes}` 是抓取时刻在当天的分钟序号（北京时间 `hour * 60 + minute`），例如 `1200` 表示 20:00。归档文件**只增不改**，历史快照永不被覆写。国际源归档在 `News/INTL/{YYYY}/{MMDD}/`，文件名是源 id（如 `hackernews.1016.csv`）。
 
-每轮抓取的三个平台会作为**一次提交**落库，并同步更新仓库根目录的 `data-status.json`（记录最近一次快照时间与各平台分钟数，供 launcher 判断「是否到期」）。
+每轮抓取的所有来源会作为**一次提交**落库，并同步更新仓库根目录的 `data-status.json`（记录最近一次快照时间与各平台分钟数，供 launcher 判断「是否到期」）。
 
 **3. 归一化（`Web/scripts/build-index.py`）**
 
@@ -174,7 +176,7 @@ News/CN/{YYYY}/{MMDD}/
 | `data/index.json` | 日期 → 平台 → 采集时刻列表 | 首屏加载，驱动日期选择器 |
 | `data/meta.json` | 日期范围、天数、条目总数等统计 | 页头信息 |
 | `data/day/{date}-{platform}.json` | 单天单平台的全部快照与条目 | 按需懒加载 |
-| `data/search/{platform}/{chunk}.json` | 检索索引分块（微博/百度按年，B 站按月） | Fuse.js 客户端检索 |
+| `data/search/{platform}/{chunk}.json` | 检索索引分块（v2：字典 + 整数行，按标题去重；微博/百度按年，其余按月） | 客户端检索 |
 
 构建期还会做两件事：
 
@@ -219,26 +221,30 @@ type NewsItem = BaiduNewsItem | WeiboNewsItem | BilibiliNewsItem
 Web/
 ├── scripts/build-index.py       CSV → JSON 预处理
 ├── public/data/                 生成的数据（不入库）
-├── public/icons/                24 个平台 favicon（速览卡左上角）
+├── public/icons/                53 个平台图标（B 站 / GitHub / PTT 等有特殊处理）
 ├── public/favicon.svg           品牌 logo / 站点 favicon
 └── src/
-    ├── api/loader.ts            带缓存的 JSON 加载器（index/meta sessionStorage）
+    ├── api/loader.ts            带缓存的 JSON 加载器（index/meta sessionStorage、summary localStorage）
     ├── stores/app.ts            Pinia：日期 / 分组 / 平台 / 主题 / 数据加载 / URL 恢复 / 请求序号
     ├── types/index.ts           NewsItem、DaySummary 等类型定义
     ├── utils/format.ts          日期、数字、平台名格式化
-    ├── utils/sources.ts         24 个源的注册表（label / group / color / heatLabel）+ 搜索分块键
-    ├── workers/search.worker.ts Fuse.js 搜索 Worker（分块加载 + 检索）
+    ├── utils/sources.ts         53 个源的注册表（label / group / color / heatLabel）+ 搜索分块键
+    ├── workers/search.worker.ts 搜索 Worker（v2 分块解码、并发 + 取消 + 渐进结果 + IndexedDB 缓存）
     ├── components/
     │   ├── AppHeader.vue        品牌头 + 统计 + 主题切换
     │   ├── AppFooter.vue        页脚（统计、仓库链接、访问计数）
     │   ├── PlatformTabs.vue     分组 tab（全部 / 国内 / 国际 / 学术）+ 平台下拉
     │   ├── DateNavigator.vue    日期选择（仅开放有数据的日期）+「最新」
     │   ├── SearchPanel.vue      检索面板（范围跟随当前分组/平台）
-    │   ├── DayView.vue          速览网格 / 单平台的编排层
+    │   ├── DayView.vue          速览网格 / 单平台的编排层（表格异步加载）
     │   ├── OverviewGrid.vue     「当日速览」网格（每源 top3 卡，读 day-summary.json）
-    │   ├── SnapshotTimeline.vue 多快照网格布局
+    │   ├── SnapshotTimeline.vue 多快照网格布局（异步组件）
     │   ├── SnapshotCard.vue     榜单表格（宽度自适应，含「趋势」按钮）
     │   ├── BilibiliGrid.vue     B 站封面网格
+    │   ├── SearchResultItem.vue 搜索结果行（平台 chip + 图标）
+    │   ├── PlatformIcon.vue     平台图标（favicon / SVG / 遮罩 / 深浅双图）
+    │   ├── ShareFab.vue         分享海报 FAB
+    │   ├── ShareDialog.vue      分享海报预览 / 下载 / 复制
     │   ├── TrendChart.vue       排名变化趋势（ECharts，异步组件）
     │   └── ...
     └── assets/main.css          Tailwind 主题变量（亮 / 暗）
@@ -252,7 +258,7 @@ Web/
 | UI 组件 | Naive UI |
 | 样式 | Tailwind CSS 4 |
 | 状态管理 | Pinia |
-| 检索 | Fuse.js（客户端分块加载） |
+| 检索 | Fuse.js（模糊）+ 子串扫描（精确），客户端分块 + 进度 + IndexedDB 缓存 |
 | 图表 | ECharts + vue-echarts |
 | 图标 | @vicons/carbon |
 | 工具 | @vueuse/core |

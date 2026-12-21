@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="EverydayNews — 每日热搜档案">
   <title>EverydayNews — 每日热搜档案</title>
-  <desc>百度、微博、Bilibili 热搜的自动采集、归档与可视化</desc>
+  <desc>国内 / 国际 / 学术 53 个平台热搜的自动采集、归档与可视化</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0b0c10"/>
@@ -36,7 +36,7 @@
       <text x="138" y="84" font-size="13" fill="#a7adb8" text-anchor="middle" letter-spacing="1">每日热搜档案</text>
 
       <text x="70" y="164" font-size="60" font-weight="700" fill="url(#titleGrad)" letter-spacing="0.5">EverydayNews</text>
-      <text x="72" y="200" font-size="19" fill="#a7adb8">百度 · 微博 · Bilibili 热搜的自动采集、归档与可视化</text>
+      <text x="72" y="200" font-size="19" fill="#a7adb8">53 个平台热搜的自动采集、归档与可视化</text>
 
       <g font-size="15">
         <circle cx="78" cy="232" r="4" fill="#e60012"/>
@@ -48,11 +48,11 @@
       </g>
 
       <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#6b7280">
-        <text x="72" y="292">1124 天</text>
+        <text x="72" y="292">1163 天</text>
         <text x="150" y="292" fill="#6b7280">·</text>
-        <text x="168" y="292">853,994 条</text>
+        <text x="168" y="292">886,273 条</text>
         <text x="286" y="292" fill="#6b7280">·</text>
-        <text x="304" y="292">每天 3 次快照</text>
+        <text x="304" y="292">53 个平台</text>
       </g>
       <text x="72" y="322" font-size="12" fill="#6b7280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">dynesshely.github.io/EverydayNews</text>
     </g>
@@ -102,7 +102,7 @@
       <rect x="742" y="58" width="466" height="244" rx="18" fill="none" stroke="#2a2e38"/>
     </g>
 
-    <text x="1208" y="322" font-size="12" fill="#6b7280" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">2023.10 — 2026.11</text>
+    <text x="1208" y="322" font-size="12" fill="#6b7280" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">2023.10 — 2026.12</text>
 
     <!-- 圆角描边：让海报在浅色/深色背景上都有清晰边界 -->
     <rect x="0.5" y="0.5" width="1279" height="359" rx="27.5" fill="none" stroke="#2a2e38" stroke-opacity="0.9"/>
