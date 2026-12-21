@@ -101,6 +101,14 @@ export interface SummaryTopItem {
   change?: string
   unit?: string
   time?: string
+  organ?: string
+  docNo?: string
+  league?: string
+  home?: string
+  away?: string
+  homeScore?: number | null
+  awayScore?: number | null
+  status?: string
   // 按源不同的可选字段（B 站封面、GitHub 描述、HN 评论数等）
   image?: string
   nickname?: string

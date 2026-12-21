@@ -4,8 +4,8 @@
 export interface SourceMeta {
   id: string
   label: string
-  group: 'cn' | 'intl' | 'media' | 'finance' | 'academic'
-  kind?: 'quote'
+  group: 'cn' | 'intl' | 'media' | 'finance' | 'policy' | 'sports' | 'weather' | 'academic'
+  kind?: 'quote' | 'policy' | 'score' | 'event'
   color: string
   heatLabel: string
 }
@@ -89,6 +89,11 @@ export const SOURCES: SourceMeta[] = [
   { id: "treasury", label: "美债收益率（美）", group: "finance", color: "#2e5aac", heatLabel: "", kind: "quote" },
   { id: "worldbank", label: "World Bank 数据", group: "finance", color: "#0071bc", heatLabel: "", kind: "quote" },
   { id: "coingecko", label: "CoinGecko 行情", group: "finance", color: "#8dc63f", heatLabel: "", kind: "quote" },
+  { id: "gov-policy", label: "国务院政策（中）", group: "policy", color: "#c62828", heatLabel: "", kind: "policy" },
+  { id: "bbc-sport", label: "BBC Sport（英）", group: "sports", color: "#bb1919", heatLabel: "" },
+  { id: "guardian-sport", label: "卫报体育（英）", group: "sports", color: "#052962", heatLabel: "" },
+  { id: "sports-scores", label: "赛果速览", group: "sports", color: "#0f766e", heatLabel: "", kind: "score" },
+  { id: "nmc-alarm", label: "气象预警（中）", group: "weather", color: "#0284c7", heatLabel: "", kind: "event" },
 ]
 
 const SOURCE_MAP = new Map(SOURCES.map(s => [s.id, s]))

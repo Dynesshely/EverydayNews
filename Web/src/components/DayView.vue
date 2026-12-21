@@ -22,6 +22,9 @@ const overviewTitle = computed(() => {
   if (store.currentGroup === "intl") return "国际平台";
   if (store.currentGroup === "media") return "主流媒体";
   if (store.currentGroup === "finance") return "财经数据";
+  if (store.currentGroup === "policy") return "政策动态";
+  if (store.currentGroup === "sports") return "体育";
+  if (store.currentGroup === "weather") return "天气与灾害";
   if (store.currentGroup === "academic") return "学术前沿";
   return "全部平台";
 });

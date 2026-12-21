@@ -670,5 +670,65 @@
     "dir": "INTL",
     "kind": "quote",
     "limit": 12
+  },
+  "gov-policy": {
+    "label": "国务院政策（中）",
+    "group": "policy",
+    "color": "#c62828",
+    "heatLabel": "",
+    "minRows": 3,
+    "country": "CN",
+    "lang": "zh",
+    "dir": "CN",
+    "kind": "policy",
+    "limit": 12
+  },
+  "bbc-sport": {
+    "label": "BBC Sport（英）",
+    "group": "sports",
+    "color": "#bb1919",
+    "heatLabel": "",
+    "minRows": 3,
+    "country": "UK",
+    "lang": "en",
+    "dir": "INTL",
+    "feed": "https://feeds.bbci.co.uk/sport/rss.xml",
+    "limit": 12
+  },
+  "guardian-sport": {
+    "label": "卫报体育（英）",
+    "group": "sports",
+    "color": "#052962",
+    "heatLabel": "",
+    "minRows": 3,
+    "country": "UK",
+    "lang": "en",
+    "dir": "INTL",
+    "feed": "https://www.theguardian.com/uk/sport/rss",
+    "limit": 12
+  },
+  "sports-scores": {
+    "label": "赛果速览",
+    "group": "sports",
+    "color": "#0f766e",
+    "heatLabel": "",
+    "minRows": 2,
+    "country": "INTL",
+    "lang": "en",
+    "dir": "INTL",
+    "kind": "score",
+    "limit": 12
+  },
+  "nmc-alarm": {
+    "label": "气象预警（中）",
+    "group": "weather",
+    "color": "#0284c7",
+    "heatLabel": "",
+    "minRows": 1,
+    "country": "CN",
+    "lang": "zh",
+    "dir": "CN",
+    "kind": "event",
+    "limit": 12
   }
 }
