@@ -2,6 +2,8 @@
 import type { SearchEntry } from '../types'
 import { formatDate, platformLabel } from '../utils/format'
 import { sourceColor } from '../utils/sources'
+import { useAppStore } from '../stores/app'
+import PlatformIcon from './PlatformIcon.vue'
 
 const props = defineProps<{ entry: SearchEntry; query?: string }>()
 
@@ -32,13 +34,19 @@ const titleParts = computed<TextPart[]>(() => {
   return parts.length ? parts : [{ text: title, hit: false }]
 })
 
+const store = useAppStore()
+
 function getPlatformColor(platform: string) {
   return sourceColor(platform)
 }
 
 function getPlatformTagColor(platform: string) {
   const color = getPlatformColor(platform)
-  return { color: color + '1a', textColor: color }
+  // 深色主题下部分平台色（如 GitHub 的 #111827）在深底上几乎不可读，混入白色提亮
+  const textColor = store.themeMode === 'dark'
+    ? `color-mix(in srgb, ${color} 55%, #ffffff)`
+    : color
+  return { color: color + '1a', textColor }
 }
 
 function minutesToTime(m: number): string {
@@ -64,7 +72,10 @@ function minutesToTime(m: number): string {
       :color="getPlatformTagColor(entry.platform)"
       class="shrink-0"
     >
-      {{ platformLabel(entry.platform) }}
+      <span class="inline-flex items-center gap-1">
+        <PlatformIcon :platform="entry.platform" size="sm" />
+        {{ platformLabel(entry.platform) }}
+      </span>
     </n-tag>
     <span
       class="shrink-0 w-8 text-right text-xs tabular-nums text-gray-400 dark:text-gray-500"
