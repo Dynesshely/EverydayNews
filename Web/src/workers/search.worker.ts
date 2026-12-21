@@ -158,16 +158,28 @@ function getFuse(key: string, entries: SearchEntry[], fuzzy: boolean): Fuse<Sear
   return fuse
 }
 
+/** 结果去重：同一平台下相同标题只保留离现在最近的一条（日期/时间最新）。 */
+function dedupeLatest(entries: SearchEntry[]): SearchEntry[] {
+  const seen = new Set<string>()
+  const unique: SearchEntry[] = []
+  for (const entry of entries) {
+    const key = entry.platform + '\u0000' + entry.title
+    if (seen.has(key)) continue
+    seen.add(key)
+    unique.push(entry)
+  }
+  return unique
+}
+
 function sortedResults(hits: SearchHit[]): SearchEntry[] {
-  return hits
-    .sort(
-      (a, b) =>
-        b.entry.date.localeCompare(a.entry.date) ||
-        a.score - b.score ||
-        a.entry.rank - b.entry.rank,
-    )
-    .slice(0, 200)
-    .map((hit) => hit.entry)
+  const sorted = hits.sort(
+    (a, b) =>
+      b.entry.date.localeCompare(a.entry.date) ||
+      b.entry.minutes - a.entry.minutes ||
+      a.score - b.score ||
+      a.entry.rank - b.entry.rank,
+  )
+  return dedupeLatest(sorted.map((hit) => hit.entry)).slice(0, 200)
 }
 
 // --- 搜索主流程：并发 + 取消 + 渐进结果 ---
