@@ -586,7 +586,8 @@ def main():
         snapshots = data["snapshots"]
         last = snapshots[-1] if snapshots else {"items": []}
         # 速览卡要按平台展示不同内容（B 站封面、GitHub 描述等），这里带完整 item 字段（top 5）
-        top = [dict(item) for item in last.get("items", [])[:5]]
+        top_count = 6 if platform in ("bilibili", "bilibili-ranking") else 5
+        top = [dict(item) for item in last.get("items", [])[:top_count]]
         # 海报/速览卡片只需要摘要片段，截断长文本以缩小 summary 体积
         for entry in top:
             for field in ("abstract", "brief", "description"):

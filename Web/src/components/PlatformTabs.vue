@@ -48,7 +48,7 @@ function onPlatform(value: string | null) {
   <div class="flex flex-wrap items-center gap-3">
     <div class="min-w-0 overflow-x-auto">
       <div
-        class="inline-flex items-center gap-0.5 rounded-xl bg-en-surface-2 p-1 ring-1 ring-en-border"
+        class="inline-flex items-center gap-0.5 rounded-2xl border border-en-border bg-en-surface-2 p-[3px]"
         role="tablist"
         aria-label="数据源分组"
       >
@@ -58,7 +58,7 @@ function onPlatform(value: string | null) {
           type="button"
           role="tab"
           :aria-selected="store.currentGroup === g.value"
-          class="rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
+          class="rounded-[10px] px-3 py-1.5 text-sm font-medium transition-colors"
           :class="store.currentGroup === g.value
             ? 'bg-blue-600 text-white shadow-sm'
             : 'text-en-text-secondary hover:bg-en-surface hover:text-en-text'"

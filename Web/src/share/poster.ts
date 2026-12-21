@@ -120,8 +120,21 @@ export async function shareElement(target: HTMLElement, meta: ShareMeta): Promis
     img.decoding = 'sync'
   })
   if (meta.layout === 'cards') {
+    // 页面上的卡片是 grid + 行跨度；海报里改成两列瀑布流，避免媒体查询按桌面宽度把卡片压扁
+    clone.style.display = 'block'
     clone.style.columnCount = '2'
     clone.style.columnGap = '16px'
+    clone.style.gridAutoRows = ''
+    clone.querySelectorAll('article').forEach((card) => {
+      const element = card as HTMLElement
+      element.style.gridRowEnd = ''
+      element.style.gridColumn = ''
+      element.style.marginBottom = '16px'
+      element.style.breakInside = 'avoid'
+      if (element.classList.contains('md:col-span-2')) {
+        element.style.columnSpan = 'all'
+      }
+    })
   }
   body.appendChild(clone)
   poster.appendChild(body)
