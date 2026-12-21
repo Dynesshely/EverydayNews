@@ -38,13 +38,13 @@
       <text x="70" y="164" font-size="60" font-weight="700" fill="url(#titleGrad)" letter-spacing="0.5">EverydayNews</text>
       <text x="72" y="200" font-size="19" fill="#5b6470">53 个平台热搜的自动采集、归档与可视化</text>
 
-      <g font-size="15">
-        <circle cx="78" cy="232" r="4" fill="#e60012"/>
-        <text x="92" y="237" fill="#5b6470">百度热搜</text>
-        <circle cx="196" cy="232" r="4" fill="#ff8200"/>
-        <text x="210" y="237" fill="#5b6470">微博热搜</text>
-        <circle cx="314" cy="232" r="4" fill="#00a1d6"/>
-        <text x="328" y="237" fill="#5b6470">B站热门</text>
+      <g font-size="13">
+        <rect x="72" y="214" width="88" height="28" rx="14" fill="#f0f1f4" stroke="#e3e5e9"/>
+        <text x="116" y="232" fill="#5b6470" text-anchor="middle">国内 23</text>
+        <rect x="172" y="214" width="88" height="28" rx="14" fill="#f0f1f4" stroke="#e3e5e9"/>
+        <text x="216" y="232" fill="#5b6470" text-anchor="middle">国际 17</text>
+        <rect x="272" y="214" width="88" height="28" rx="14" fill="#f0f1f4" stroke="#e3e5e9"/>
+        <text x="316" y="232" fill="#5b6470" text-anchor="middle">学术 13</text>
       </g>
 
       <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#8b93a1">
