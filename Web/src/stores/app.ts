@@ -9,7 +9,7 @@ import { SOURCES, allPlatformIds, sourceMeta } from '../utils/sources'
 
 const THEME_KEY = 'everydaynews-theme'
 
-export type SourceGroup = 'all' | 'cn' | 'intl' | 'academic'
+export type SourceGroup = 'all' | 'cn' | 'intl' | 'media' | 'academic'
 
 function getSavedTheme(): ThemeMode {
   try {
@@ -82,7 +82,7 @@ export const useAppStore = defineStore('app', {
         this.currentPlatform = platform
         const meta = sourceMeta(platform)
         if (meta) this.currentGroup = meta.group
-      } else if (group === 'cn' || group === 'intl' || group === 'academic') {
+      } else if (group === 'cn' || group === 'intl' || group === 'media' || group === 'academic') {
         this.currentGroup = group
         this.currentPlatform = 'all'
       }

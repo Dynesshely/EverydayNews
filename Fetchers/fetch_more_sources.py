@@ -1339,6 +1339,75 @@ ADAPTERS = {
 }
 
 
+MEDIA_META = {
+    key: value
+    for key, value in json.loads((ROOT / "sources.json").read_text(encoding="utf-8")).items()
+    if value.get("group") == "media" and value.get("feed")
+}
+
+
+def _local(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1]
+
+
+def _element_text(element: ET.Element) -> str:
+    return " ".join("".join(element.itertext()).split())
+
+
+def fetch_media(source: str) -> list[dict]:
+    """通用 RSS 2.0 / Atom / RDF 解析：只取标题、链接、发布时间与栏目。"""
+    meta = MEDIA_META[source]
+    root = ET.fromstring(http_get(meta["feed"]))
+    entries = [element for element in root.iter() if _local(element.tag) in ("item", "entry")]
+    items: list[dict] = []
+    seen: set[str] = set()
+    limit = int(meta.get("limit", 20))
+    for entry in entries:
+        title = ""
+        link = ""
+        published = ""
+        section = ""
+        for child in entry:
+            name = _local(child.tag)
+            if name == "title" and not title:
+                title = _element_text(child)
+            elif name == "link":
+                link = (child.text or "").strip() or (child.attrib.get("href") or "").strip()
+            elif name in ("pubDate", "published", "updated", "date") and not published:
+                published = (child.text or "").strip()
+            elif name == "category" and not section:
+                section = _element_text(child)
+        title = strip_tags(html.unescape(title))
+        if not title or title in seen:
+            continue
+        if not link:
+            for child in entry:
+                if _local(child.tag) in ("guid", "id"):
+                    link = (child.text or "").strip()
+                    break
+        if not link:
+            continue
+        seen.add(title)
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": title,
+                "url": link,
+                "heat": "",
+                "extra": {"section": section, "published": published},
+            }
+        )
+        if len(items) >= limit:
+            break
+    if not items:
+        raise RuntimeError("empty feed")
+    return items
+
+
+for _source, _meta in MEDIA_META.items():
+    ADAPTERS[_source] = (_meta.get("dir", "INTL"), (lambda sid=_source: fetch_media(sid)))
+
+
 def write_snapshot(root: Path, source: str, region: str, items: list[dict], now: datetime) -> Path:
     day_dir = root / "News" / region / f"{now:%Y}" / f"{now:%m%d}"
     day_dir.mkdir(parents=True, exist_ok=True)
@@ -1363,6 +1432,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", default=str(ROOT))
     parser.add_argument("--only", default="")
+    parser.add_argument("--force", action="store_true", help="媒体源也重新抓取（忽略当天已抓过）")
     args = parser.parse_args(argv)
 
     root = Path(args.root).resolve()
@@ -1374,6 +1444,11 @@ def main(argv=None) -> int:
     for source, (region, fetch) in ADAPTERS.items():
         if only and source not in only:
             continue
+        if source in MEDIA_META and not args.force:
+            today_dir = root / "News" / region / f"{now:%Y}" / f"{now:%m%d}"
+            if today_dir.exists() and any(today_dir.glob(f"{source}.*.csv")):
+                print(f"[skip] {source}: 今天已抓取", flush=True)
+                continue
         try:
             items = [it for it in fetch() if (it.get("title") or "").strip()]
             if not items:

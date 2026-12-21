@@ -4,7 +4,7 @@
 export interface SourceMeta {
   id: string
   label: string
-  group: 'cn' | 'intl' | 'academic'
+  group: 'cn' | 'intl' | 'media' | 'academic'
   color: string
   heatLabel: string
 }
@@ -63,6 +63,20 @@ export const SOURCES: SourceMeta[] = [
   { id: "crossref", label: "Crossref 最新", group: "academic", color: "#1f6feb", heatLabel: "" },
   { id: "chinaxiv", label: "ChinaXiv 最新", group: "academic", color: "#d74e21", heatLabel: "" },
   { id: "ncpssd", label: "NCPSSD 最新文献", group: "academic", color: "#6d28d9", heatLabel: "" },
+  { id: "chinanews", label: "中国新闻网", group: "media", color: "#c62828", heatLabel: "" },
+  { id: "nyt", label: "纽约时报（美）", group: "media", color: "#111111", heatLabel: "" },
+  { id: "npr", label: "NPR（美）", group: "media", color: "#2c8cc9", heatLabel: "" },
+  { id: "bbc", label: "BBC（英）", group: "media", color: "#bb1919", heatLabel: "" },
+  { id: "guardian", label: "卫报（英）", group: "media", color: "#052962", heatLabel: "" },
+  { id: "lemonde", label: "世界报（法）", group: "media", color: "#1a1a1a", heatLabel: "" },
+  { id: "france24", label: "France 24（法）", group: "media", color: "#0055a4", heatLabel: "" },
+  { id: "dw", label: "DW（德）", group: "media", color: "#0b5cad", heatLabel: "" },
+  { id: "spiegel", label: "明镜（德）", group: "media", color: "#e64415", heatLabel: "" },
+  { id: "elpais", label: "国家报（西）", group: "media", color: "#c8102e", heatLabel: "" },
+  { id: "asahi", label: "朝日新闻（日）", group: "media", color: "#003399", heatLabel: "" },
+  { id: "thehindu", label: "The Hindu（印）", group: "media", color: "#005c8a", heatLabel: "" },
+  { id: "koreaherald", label: "Korea Herald（韩）", group: "media", color: "#004098", heatLabel: "" },
+  { id: "aljazeera", label: "Al Jazeera（卡塔尔）", group: "media", color: "#fa9000", heatLabel: "" },
 ]
 
 const SOURCE_MAP = new Map(SOURCES.map(s => [s.id, s]))
