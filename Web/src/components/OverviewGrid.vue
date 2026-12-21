@@ -96,6 +96,64 @@ const cards = computed<Card[]>(() => {
     }));
 });
 
+// --- 瀑布流：grid + 行跨度（支持跨列卡片） ---
+const spans = ref<Record<string, number>>({})
+const cardEls = new Map<string, HTMLElement>()
+const DEFAULT_SPAN = 14
+const ROW_HEIGHT = 8
+const GAP = 16
+let resizeObserver: ResizeObserver | null = null
+let raf = 0
+
+function setCardRef(id: string, el: unknown) {
+  if (el instanceof HTMLElement) {
+    cardEls.set(id, el)
+    resizeObserver?.observe(el)
+  } else {
+    const previous = cardEls.get(id)
+    if (previous) resizeObserver?.unobserve(previous)
+    cardEls.delete(id)
+  }
+}
+
+function measureCards() {
+  if (raf) return
+  raf = requestAnimationFrame(() => {
+    raf = 0
+    const next: Record<string, number> = { ...spans.value }
+    let changed = false
+    for (const [id, el] of cardEls) {
+      const height = el.getBoundingClientRect().height
+      if (!height) continue
+      const span = Math.max(1, Math.ceil((height + GAP) / (ROW_HEIGHT + GAP)))
+      if (next[id] !== span) {
+        next[id] = span
+        changed = true
+      }
+    }
+    if (changed) spans.value = next
+  })
+}
+
+function spanFor(card: Card): number {
+  return spans.value[card.id] ?? DEFAULT_SPAN
+}
+
+onMounted(() => {
+  resizeObserver = new ResizeObserver(() => measureCards())
+  for (const el of cardEls.values()) resizeObserver.observe(el)
+  measureCards()
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  if (raf) cancelAnimationFrame(raf)
+})
+
+watch(cards, () => {
+  nextTick(() => measureCards())
+})
+
 function proxyImage(url: string): string {
   if (!url) return "";
   if (import.meta.env.DEV) {
@@ -182,11 +240,19 @@ function secondLine(id: string, item: SummaryTopItem): string {
 
 <template>
   <!-- 瀑布流：CSS multi-column，卡片高度按内容自然错落 -->
-  <div v-if="cards.length" data-share-region="cards" class="columns-1 gap-4 md:columns-2 xl:columns-3">
+  <div
+    v-if="cards.length"
+    data-share-region="cards"
+    class="grid grid-cols-1 grid-flow-row-dense gap-4 md:grid-cols-2 xl:grid-cols-3"
+    :style="{ gridAutoRows: ROW_HEIGHT + 'px' }"
+  >
     <article
       v-for="card in cards"
       :key="card.id"
-      class="mb-4 break-inside-avoid rounded-2xl border border-en-border bg-en-surface p-4 shadow-en-card"
+      :ref="(el) => setCardRef(card.id, el)"
+      :style="{ gridRowEnd: 'span ' + spanFor(card) }"
+      class="self-start rounded-2xl border border-en-border bg-en-surface p-4 shadow-en-card"
+      :class="card.kind === 'video' ? 'md:col-span-2' : ''"
     >
       <header class="flex items-center gap-2">
         <PlatformIcon :platform="card.id" />
@@ -210,7 +276,7 @@ function secondLine(id: string, item: SummaryTopItem): string {
       </header>
 
       <!-- B 站：视频封面缩略图 -->
-      <div v-if="card.kind === 'video'" class="mt-3 flex flex-col gap-3">
+      <div v-if="card.kind === 'video'" class="mt-3 grid grid-cols-2 gap-3">
         <a
           v-for="item in card.top"
           :key="item.rank"

@@ -47,21 +47,26 @@ function onPlatform(value: string | null) {
 <template>
   <div class="flex flex-wrap items-center gap-3">
     <div class="min-w-0 overflow-x-auto">
-      <n-tabs
+      <div
+        class="inline-flex items-center gap-0.5 rounded-2xl border border-en-border bg-en-surface-2 p-[3px]"
+        role="tablist"
         aria-label="数据源分组"
-        :value="store.currentGroup"
-        @update:value="onGroup"
-        type="bar"
-        size="medium"
-        class="whitespace-nowrap"
       >
-        <n-tab-pane
+        <button
           v-for="g in groups"
           :key="g.value"
-          :name="g.value"
-          :tab="g.label"
-        />
-      </n-tabs>
+          type="button"
+          role="tab"
+          :aria-selected="store.currentGroup === g.value"
+          class="rounded-[10px] px-3 py-1.5 text-sm font-medium transition-colors"
+          :class="store.currentGroup === g.value
+            ? 'bg-blue-600 text-white shadow-sm'
+            : 'text-en-text-secondary hover:bg-en-surface hover:text-en-text'"
+          @click="onGroup(g.value)"
+        >
+          {{ g.label }}
+        </button>
+      </div>
     </div>
     <n-select
       :value="selectValue"
@@ -69,7 +74,7 @@ function onPlatform(value: string | null) {
       placeholder="选择平台"
       clearable
       filterable
-      size="medium"
+      size="large"
       :style="{ width: '11rem' }"
       aria-label="选择平台"
       @update:value="onPlatform"

@@ -43,7 +43,7 @@ export function loadMeta(): Promise<MetaInfo> {
 }
 
 const SUMMARY_TTL = 30 * 60 * 1000
-const SUMMARY_PREFIX = 'everydaynews:summary:'
+const SUMMARY_PREFIX = 'everydaynews:summary:v2:'
 
 function readSummaryCache(key: string): DaySummary | null {
   try {
