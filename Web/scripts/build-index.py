@@ -382,6 +382,50 @@ def make_search_entry(item: dict, date_key: str, minutes: int) -> dict:
     }
 
 
+def write_search_chunk(path: Path, entries: list[dict]) -> None:
+    """v2 搜索分块：同一 (platform, date, title) 只保留最早快照；
+    平台/日期/标题做字典，行用整数下标，去掉重复字符串与字段名。"""
+    seen: dict[tuple[str, str, str], dict] = {}
+    for entry in entries:
+        key = (entry["platform"], entry["date"], entry["title"])
+        previous = seen.get(key)
+        if previous is None or entry["minutes"] < previous["minutes"]:
+            seen[key] = entry
+
+    ordered = sorted(
+        seen.values(), key=lambda item: (item["date"], item["minutes"], item["rank"])
+    )
+
+    platforms: dict[str, int] = {}
+    dates: dict[str, int] = {}
+    titles: dict[str, int] = {}
+    rows: list[list[int]] = []
+
+    def index_of(mapping: dict[str, int], value: str) -> int:
+        if value not in mapping:
+            mapping[value] = len(mapping)
+        return mapping[value]
+
+    for entry in ordered:
+        rows.append([
+            index_of(titles, entry["title"]),
+            index_of(dates, entry["date"]),
+            index_of(platforms, entry["platform"]),
+            int(entry["minutes"]),
+            int(entry["rank"]),
+        ])
+
+    payload = {
+        "v": 2,
+        "platforms": list(platforms.keys()),
+        "dates": list(dates.keys()),
+        "titles": list(titles.keys()),
+        "rows": rows,
+    }
+    with open(f"{path}.json", "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False, separators=(",", ":"))
+
+
 def get_search_chunk_key(platform: str, date_key: str) -> str:
     """Baidu / Weibo use yearly chunks; everything else monthly (smaller files)."""
     if platform in ("baidu", "weibo"):
@@ -543,6 +587,12 @@ def main():
         last = snapshots[-1] if snapshots else {"items": []}
         # 速览卡要按平台展示不同内容（B 站封面、GitHub 描述等），这里带完整 item 字段（top 5）
         top = [dict(item) for item in last.get("items", [])[:5]]
+        # 海报/速览卡片只需要摘要片段，截断长文本以缩小 summary 体积
+        for entry in top:
+            for field in ("abstract", "brief", "description"):
+                value = entry.get(field)
+                if isinstance(value, str) and len(value) > 140:
+                    entry[field] = value[:140]
         summaries.setdefault(date, {"date": date, "platforms": {}})["platforms"][platform] = {
             "snapshots": len(snapshots),
             "count": len(last.get("items", [])),
@@ -574,14 +624,13 @@ def main():
         }, f, ensure_ascii=False)
     _log(f"  Wrote index.json ({len(day_index)} days)")
 
-    # search/*.json
+    # search/*.json（v2：去重 + 列式字典，显著缩小体积）
     search_out = OUT_DIR / "search"
     chunk_items = list(search_chunks.items())
     for idx, (chunk_key, entries) in enumerate(chunk_items):
         chunk_path = search_out / chunk_key
         chunk_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(f"{chunk_path}.json", "w", encoding="utf-8") as f:
-            json.dump(entries, f, ensure_ascii=False)
+        write_search_chunk(chunk_path, entries)
         _progress(f"  Writing search chunks: {idx + 1}/{len(chunk_items)}")
     _progress_done()
 
