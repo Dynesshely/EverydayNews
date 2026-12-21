@@ -96,6 +96,11 @@ export interface SummaryTopItem {
   title: string
   url: string
   heat?: number
+  /** 行情/指标卡：格式化后的数值、涨跌幅、时间、单位 */
+  value?: string
+  change?: string
+  unit?: string
+  time?: string
   // 按源不同的可选字段（B 站封面、GitHub 描述、HN 评论数等）
   image?: string
   nickname?: string

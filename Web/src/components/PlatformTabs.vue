@@ -10,11 +10,12 @@ const groups: { label: string; value: SourceGroup }[] = [
   { label: "国内", value: "cn" },
   { label: "国际", value: "intl" },
   { label: "媒体", value: "media" },
+  { label: "财经", value: "finance" },
   { label: "学术", value: "academic" },
 ];
 
 const platformOptions = computed(() => {
-  const shown = store.currentGroup === "all" ? ["cn", "intl", "media", "academic"] : [store.currentGroup];
+  const shown = store.currentGroup === "all" ? ["cn", "intl", "media", "finance", "academic"] : [store.currentGroup];
   return shown.map((g) => ({
     type: "group" as const,
     label: groupLabel(g),
@@ -30,6 +31,7 @@ function groupLabel(g: string) {
   if (g === "cn") return "国内";
   if (g === "intl") return "国际";
   if (g === "media") return "媒体";
+  if (g === "finance") return "财经";
   return "学术";
 }
 

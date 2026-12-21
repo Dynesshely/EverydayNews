@@ -17,7 +17,7 @@ const emit = defineEmits<{
   (e: "select", platform: string): void;
 }>();
 
-type CardKind = "video" | "rich" | "list";
+type CardKind = "video" | "rich" | "list" | "quote";
 
 interface Card {
   id: string;
@@ -92,7 +92,14 @@ const cards = computed<Card[]>(() => {
       snapshots: summary.platforms[p].snapshots,
       count: summary.platforms[p].count,
       top: summary.platforms[p].top,
-      kind: p === "bilibili" || p === "bilibili-ranking" ? "video" : RICH_PLATFORMS.has(p) ? "rich" : "list",
+      kind:
+        p === "bilibili" || p === "bilibili-ranking"
+          ? "video"
+          : sourceMeta(p)?.kind === "quote"
+            ? "quote"
+            : RICH_PLATFORMS.has(p)
+              ? "rich"
+              : "list",
     }));
 });
 
@@ -133,6 +140,13 @@ function measureCards() {
     }
     if (changed) spans.value = next
   })
+}
+
+function changeClass(change?: string): string {
+  if (!change) return "text-transparent"
+  return change.startsWith("-")
+    ? "text-emerald-600 dark:text-emerald-400"
+    : "text-red-600 dark:text-red-400"
 }
 
 function spanFor(card: Card): number {
@@ -302,6 +316,27 @@ function secondLine(id: string, item: SummaryTopItem): string {
             <span class="truncate">{{ item.nickname }}</span>
             <span class="shrink-0 tabular-nums">▶ {{ formatNumber(item.views ?? 0) }}</span>
             <span class="shrink-0 tabular-nums">💬 {{ formatNumber(item.comments ?? 0) }}</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- 行情 / 指标：名称 + 数值 + 涨跌幅 -->
+      <div v-else-if="card.kind === 'quote'" class="mt-3 flex flex-col divide-y divide-gray-100 dark:divide-white/5">
+        <a
+          v-for="item in card.top"
+          :key="item.rank"
+          :href="item.url || undefined"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center gap-3 rounded-lg px-1 py-2 first:pt-0 last:pb-0 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
+        >
+          <div class="min-w-0 flex-1">
+            <div class="truncate text-sm text-gray-700 dark:text-gray-200">{{ item.title }}</div>
+            <div v-if="item.time" class="text-[11px] text-gray-400 dark:text-gray-500">{{ item.time }}</div>
+          </div>
+          <div class="shrink-0 text-right">
+            <div class="text-sm font-semibold tabular-nums text-gray-900 dark:text-gray-100">{{ item.value }}</div>
+            <div v-if="item.change" class="text-[11px] tabular-nums" :class="changeClass(item.change)">{{ item.change }}</div>
           </div>
         </a>
       </div>

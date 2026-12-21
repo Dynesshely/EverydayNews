@@ -4,7 +4,8 @@
 export interface SourceMeta {
   id: string
   label: string
-  group: 'cn' | 'intl' | 'media' | 'academic'
+  group: 'cn' | 'intl' | 'media' | 'finance' | 'academic'
+  kind?: 'quote'
   color: string
   heatLabel: string
 }
@@ -77,6 +78,17 @@ export const SOURCES: SourceMeta[] = [
   { id: "thehindu", label: "The Hindu（印）", group: "media", color: "#005c8a", heatLabel: "" },
   { id: "koreaherald", label: "Korea Herald（韩）", group: "media", color: "#004098", heatLabel: "" },
   { id: "aljazeera", label: "Al Jazeera（卡塔尔）", group: "media", color: "#fa9000", heatLabel: "" },
+  { id: "cnbc", label: "CNBC Markets（美）", group: "finance", color: "#005594", heatLabel: "" },
+  { id: "wsj", label: "WSJ Markets（美）", group: "finance", color: "#0274b6", heatLabel: "" },
+  { id: "marketwatch", label: "MarketWatch（美）", group: "finance", color: "#2f6f4e", heatLabel: "" },
+  { id: "ft", label: "FT（英）", group: "finance", color: "#990f3d", heatLabel: "" },
+  { id: "sina-finance", label: "新浪财经（中）", group: "finance", color: "#e60012", heatLabel: "" },
+  { id: "wallstreetcn", label: "华尔街见闻（中）", group: "finance", color: "#cc0000", heatLabel: "" },
+  { id: "ecb", label: "ECB 新闻稿（欧）", group: "finance", color: "#003399", heatLabel: "" },
+  { id: "sina-quotes", label: "市场行情（新浪）", group: "finance", color: "#e60012", heatLabel: "", kind: "quote" },
+  { id: "treasury", label: "美债收益率（美）", group: "finance", color: "#2e5aac", heatLabel: "", kind: "quote" },
+  { id: "worldbank", label: "World Bank 数据", group: "finance", color: "#0071bc", heatLabel: "", kind: "quote" },
+  { id: "coingecko", label: "CoinGecko 行情", group: "finance", color: "#8dc63f", heatLabel: "", kind: "quote" },
 ]
 
 const SOURCE_MAP = new Map(SOURCES.map(s => [s.id, s]))

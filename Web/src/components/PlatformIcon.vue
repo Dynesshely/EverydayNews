@@ -7,7 +7,7 @@ const props = withDefaults(defineProps<{ platform: string; size?: 'sm' | 'md' }>
 })
 
 const failed = ref(false)
-const isMedia = computed(() => sourceMeta(props.platform)?.group === 'media')
+const isMedia = computed(() => ['media', 'finance'].includes(sourceMeta(props.platform)?.group ?? ''))
 
 const baseClass = computed(() => (props.size === 'sm' ? 'size-4' : 'size-5'))
 const biliTileClass = computed(() => (props.size === 'sm' ? 'size-4 rounded-[4px]' : 'size-5 rounded-md'))
