@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { useAppStore } from "../stores/app";
-import { Sun, Moon } from "@vicons/carbon";
+import { Language, Sun, Moon } from "@vicons/carbon";
+import { useAiStore } from "../stores/ai";
 
 const store = useAppStore();
+const ai = useAiStore();
 const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
 </script>
 
@@ -30,6 +32,15 @@ const logoUrl = import.meta.env.BASE_URL + 'favicon.svg';
         </span>
         <span class="inline-flex items-center gap-1 rounded-full border border-en-border bg-en-surface px-2.5 py-0.5 text-xs text-en-text-secondary">{{ store.meta.totalDays }} 天</span>
       </div>
+      <n-button
+        quaternary
+        circle
+        title="AI 翻译设置"
+        aria-label="AI 翻译设置"
+        @click="ai.openSettings()"
+      >
+        <template #icon><n-icon><Language /></n-icon></template>
+      </n-button>
       <n-button
         quaternary
         circle

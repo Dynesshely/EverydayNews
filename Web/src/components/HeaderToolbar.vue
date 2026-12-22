@@ -2,10 +2,12 @@
 import { useAppStore } from '../stores/app'
 import type { SourceGroup } from '../stores/app'
 import { SOURCES } from '../utils/sources'
-import { Sun, Moon, Filter } from '@vicons/carbon'
+import { Language, Sun, Moon, Filter } from '@vicons/carbon'
+import { useAiStore } from '../stores/ai'
 import HeaderSearch from './HeaderSearch.vue'
 
 const store = useAppStore()
+const ai = useAiStore()
 const logoUrl = import.meta.env.BASE_URL + 'favicon.svg'
 const filterOpen = ref(false)
 
@@ -207,6 +209,17 @@ function isDisabled(ts: number) {
 
     <HeaderSearch class="min-w-0 flex-1" />
 
+    <n-button
+      quaternary
+      circle
+      size="small"
+      class="shrink-0"
+      title="AI 翻译设置"
+      aria-label="AI 翻译设置"
+      @click="ai.openSettings()"
+    >
+      <template #icon><n-icon><Language /></n-icon></template>
+    </n-button>
     <n-button
       quaternary
       circle
