@@ -4,9 +4,20 @@ import { sourceColor, sourceHeatLabel, sourceMeta } from "../utils/sources";
 import PlatformIcon from "./PlatformIcon.vue";
 import { formatDate, formatNumber } from "../utils/format";
 import { useAppStore } from "../stores/app";
-import { Share } from "@vicons/carbon";
+import { Language, Share } from "@vicons/carbon";
+import { useMessage } from "naive-ui";
+import { useAiStore } from "../stores/ai";
+import TranslationLine from "./TranslationLine.vue";
 
 const store = useAppStore();
+const ai = useAiStore();
+ai.load();
+const message = useMessage();
+
+async function toggleTranslate(card: Card) {
+  const ok = await ai.toggleCard(card.id, card.top.map((item) => item.title));
+  if (!ok && ai.lastError) message.error(ai.lastError, { duration: 6000 });
+}
 
 const props = defineProps<{
   summary: DaySummary | null;
@@ -108,6 +119,14 @@ const cards = computed<Card[]>(() => {
                     : "list",
     }));
 });
+
+watch(
+  cards,
+  (list) => {
+    ai.setPageCards(list.map((card) => ({ id: card.id, titles: card.top.map((item) => item.title) })))
+  },
+  { immediate: true },
+)
 
 // --- 瀑布流：grid + 行跨度（支持跨列卡片） ---
 const spans = ref<Record<string, number>>({})
@@ -285,6 +304,17 @@ function secondLine(id: string, item: SummaryTopItem): string {
           </span>
           <button
             type="button"
+            class="share-hide inline-flex size-6 items-center justify-center rounded-md transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 disabled:opacity-40 dark:hover:bg-white/10"
+            :class="ai.activeCards[card.id] ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400 hover:text-blue-600 dark:text-gray-500 dark:hover:text-blue-400'"
+            :aria-label="`翻译 ${card.label}`"
+            :title="ai.activeCards[card.id] ? '显示原文' : 'AI 翻译'"
+            :disabled="!!ai.translating[card.id]"
+            @click.stop="toggleTranslate(card)"
+          >
+            <n-icon :size="14"><Language /></n-icon>
+          </button>
+          <button
+            type="button"
             class="share-hide inline-flex size-6 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-black/5 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-gray-500 dark:hover:bg-white/10 dark:hover:text-gray-200"
             :aria-label="`分享 ${card.label}`"
             :title="`分享 ${card.label}`"
@@ -318,6 +348,7 @@ function secondLine(id: string, item: SummaryTopItem): string {
           <div class="mt-1.5 text-sm font-medium leading-snug line-clamp-2 text-gray-800 dark:text-gray-100 group-hover:text-blue-600 dark:group-hover:text-blue-400">
             {{ item.title }}
           </div>
+          <TranslationLine :card-id="card.id" :text="item.title" />
           <div class="mt-0.5 flex items-center gap-2 text-xs text-gray-400 dark:text-gray-500">
             <span class="truncate">{{ item.nickname }}</span>
             <span class="shrink-0 tabular-nums">▶ {{ formatNumber(item.views ?? 0) }}</span>
@@ -337,6 +368,7 @@ function secondLine(id: string, item: SummaryTopItem): string {
           class="block rounded-lg px-1 py-1 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
         >
           <div class="text-sm leading-snug text-gray-800 dark:text-gray-100">{{ item.title }}</div>
+          <TranslationLine :card-id="card.id" :text="item.title" />
           <div class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-gray-400 dark:text-gray-500">
             <span v-if="item.organ">{{ item.organ }}</span>
             <span v-if="item.docNo">· {{ item.docNo }}</span>
@@ -358,6 +390,7 @@ function secondLine(id: string, item: SummaryTopItem): string {
           <span class="w-9 shrink-0 text-[11px] text-gray-400 dark:text-gray-500">{{ item.league }}</span>
           <div class="min-w-0 flex-1">
             <div class="truncate text-sm text-gray-800 dark:text-gray-100">{{ item.title }}</div>
+            <TranslationLine :card-id="card.id" :text="item.title" />
             <div class="text-[11px] text-gray-400 dark:text-gray-500">
               {{ item.status === 'FT' ? '完赛' : [item.date, item.time].filter(Boolean).join(' ') }}
             </div>
@@ -381,6 +414,7 @@ function secondLine(id: string, item: SummaryTopItem): string {
           <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>
           <div class="min-w-0 flex-1">
             <div class="text-sm leading-snug text-gray-800 dark:text-gray-100">{{ item.title }}</div>
+            <TranslationLine :card-id="card.id" :text="item.title" />
             <div v-if="item.time" class="text-[11px] text-gray-400 dark:text-gray-500">{{ item.time }}</div>
           </div>
         </a>
@@ -398,6 +432,7 @@ function secondLine(id: string, item: SummaryTopItem): string {
         >
           <div class="min-w-0 flex-1">
             <div class="truncate text-sm text-gray-700 dark:text-gray-200">{{ item.title }}</div>
+            <TranslationLine :card-id="card.id" :text="item.title" />
             <div v-if="item.time" class="text-[11px] text-gray-400 dark:text-gray-500">{{ item.time }}</div>
           </div>
           <div class="shrink-0 text-right">
@@ -422,6 +457,7 @@ function secondLine(id: string, item: SummaryTopItem): string {
               class="block text-sm leading-snug text-gray-800 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400 hover:underline underline-offset-2"
             >{{ item.title }}</a>
             <span v-else class="block text-sm leading-snug text-gray-800 dark:text-gray-100">{{ item.title }}</span>
+            <TranslationLine :card-id="card.id" :text="item.title" />
             <p
               v-if="secondLine(card.id, item)"
               class="mt-0.5 text-xs leading-snug text-gray-400 dark:text-gray-500 line-clamp-2"
@@ -436,15 +472,18 @@ function secondLine(id: string, item: SummaryTopItem): string {
           <span class="w-4 shrink-0 text-right text-xs tabular-nums text-gray-400 dark:text-gray-500">
             {{ item.rank }}
           </span>
-          <a
-            v-if="item.url"
-            :href="item.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="min-w-0 flex-1 truncate text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:underline underline-offset-2"
-            :title="item.title"
-          >{{ item.title }}</a>
-          <span v-else class="min-w-0 flex-1 truncate text-gray-700 dark:text-gray-200" :title="item.title">{{ item.title }}</span>
+          <div class="min-w-0 flex-1">
+            <a
+              v-if="item.url"
+              :href="item.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block truncate text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:underline underline-offset-2"
+              :title="item.title"
+            >{{ item.title }}</a>
+            <span v-else class="block truncate text-gray-700 dark:text-gray-200" :title="item.title">{{ item.title }}</span>
+            <TranslationLine :card-id="card.id" :text="item.title" />
+          </div>
           <span
             v-if="item.heat"
             class="shrink-0 text-xs tabular-nums text-gray-400 dark:text-gray-500"
