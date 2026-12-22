@@ -1,0 +1,11 @@
+rank,title,url,heat,extra
+1,上证指数,https://finance.sina.com.cn/,,"{""value"": ""3,603.06"", ""change"": ""-0.59%"", ""time"": ""2026-12-22 15:35:57"", ""unit"": ""点""}"
+2,深证成指,https://finance.sina.com.cn/,,"{""value"": ""10,621.37"", ""change"": ""-1.95%"", ""time"": ""2026-12-22 15:00:03"", ""unit"": ""点""}"
+3,创业板指,https://finance.sina.com.cn/,,"{""value"": ""2,284.84"", ""change"": ""-3.40%"", ""time"": ""2026-12-22 15:00:03"", ""unit"": ""点""}"
+4,恒生指数,https://finance.sina.com.cn/,,"{""value"": ""22,230.68"", ""change"": ""+0.07%"", ""time"": ""2026/12/22 16:09"", ""unit"": ""点""}"
+5,道琼斯,https://finance.sina.com.cn/,,"{""value"": ""46,247.29"", ""change"": ""+0.65%"", ""time"": """", ""unit"": ""点""}"
+6,纳斯达克,https://finance.sina.com.cn/,,"{""value"": ""22,484.07"", ""change"": ""+0.44%"", ""time"": """", ""unit"": ""点""}"
+7,标普 500,https://finance.sina.com.cn/,,"{""value"": ""6,643.70"", ""change"": ""+0.59%"", ""time"": """", ""unit"": ""点""}"
+8,美元/人民币,https://finance.sina.com.cn/,,"{""value"": ""6.7079"", ""change"": ""+0.01%"", ""time"": ""02:13:02"", ""unit"": """"}"
+9,COMEX 黄金,https://finance.sina.com.cn/,,"{""value"": ""3,603.65"", ""change"": ""-0.06%"", ""time"": ""2026-12-23 02:13:52"", ""unit"": ""美元/盎司""}"
+10,NYMEX 原油,https://finance.sina.com.cn/,,"{""value"": ""84.45"", ""change"": ""+0.07%"", ""time"": ""2026-12-23 02:13:54"", ""unit"": ""美元/桶""}"
