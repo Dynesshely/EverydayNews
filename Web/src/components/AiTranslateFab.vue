@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useAiStore } from '../stores/ai'
 import { useMessage } from 'naive-ui'
+import { Settings, Translate } from '@vicons/carbon'
 
 const ai = useAiStore()
 ai.load()
@@ -35,53 +36,62 @@ async function start() {
     >
       <div class="flex items-center justify-between">
         <span class="text-sm font-semibold text-en-text">AI 翻译</span>
-        <button
-          type="button"
-          class="inline-flex size-5 items-center justify-center rounded text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
-          aria-label="关闭翻译面板"
-          @click="open = false"
+        <div class="flex items-center gap-0.5">
+          <button
+            type="button"
+            class="inline-flex size-6 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-black/5 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-gray-500 dark:hover:bg-white/10 dark:hover:text-gray-200"
+            aria-label="配置 API"
+            title="配置 API"
+            @click="ai.openSettings()"
+          >
+            <n-icon :size="15"><Settings /></n-icon>
+          </button>
+          <button
+            type="button"
+            class="inline-flex size-6 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-black/5 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 dark:text-gray-500 dark:hover:bg-white/10 dark:hover:text-gray-200"
+            aria-label="关闭翻译面板"
+            title="关闭"
+            @click="open = false"
+          >
+            <span class="text-base leading-none">×</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-3 space-y-3">
+        <div>
+          <div class="mb-1.5 text-xs text-en-text-secondary">目标语言</div>
+          <n-select v-model:value="lang" :options="languages" size="small" aria-label="翻译目标语言" />
+        </div>
+
+        <n-button
+          block
+          type="primary"
+          size="small"
+          :loading="ai.translatingAll"
+          @click="start"
         >
-          ×
-        </button>
+          开始翻译
+        </n-button>
+
+        <p v-if="ai.translatingAll" class="text-xs text-en-text-secondary">
+          已翻译 {{ ai.allProgress.done }}/{{ ai.allProgress.total }} 张卡片
+        </p>
+        <p v-if="!ai.configured" class="text-xs text-amber-600 dark:text-amber-400">
+          尚未配置 API，点右上角设置
+        </p>
       </div>
-
-      <n-button block secondary size="small" class="mt-2" @click="ai.openSettings()">
-        配置 API
-      </n-button>
-
-      <div class="mt-2">
-        <div class="mb-1 text-xs text-en-text-secondary">目标语言</div>
-        <n-select v-model:value="lang" :options="languages" size="small" aria-label="翻译目标语言" />
-      </div>
-
-      <n-button
-        block
-        type="primary"
-        size="small"
-        class="mt-3"
-        :loading="ai.translatingAll"
-        @click="start"
-      >
-        开始翻译
-      </n-button>
-
-      <p v-if="ai.translatingAll" class="mt-1 text-xs text-en-text-secondary">
-        {{ ai.allProgress.done }}/{{ ai.allProgress.total }}
-      </p>
-      <p v-if="!ai.configured" class="mt-1 text-xs text-amber-600 dark:text-amber-400">
-        尚未配置 API
-      </p>
     </div>
 
     <button
       type="button"
-      class="flex size-12 items-center justify-center rounded-full bg-blue-600 text-lg font-semibold text-white shadow-lg transition-colors hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+      class="flex size-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition-colors hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
       aria-label="AI 翻译"
       :aria-expanded="open"
-      :title="'AI 翻译'"
+      title="AI 翻译"
       @click="open = !open"
     >
-      译
+      <n-icon :size="22"><Translate /></n-icon>
     </button>
   </div>
 </template>
