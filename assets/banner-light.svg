@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="EverydayNews — 每日热搜档案">
   <title>EverydayNews — 每日热搜档案</title>
-  <desc>国内 / 国际 / 媒体 / 财经 / 学术 83 个平台热搜的自动采集、归档与可视化</desc>
+  <desc>国内 / 国际 / 媒体 / 财经 / 政策 / 体育 / 天气 / 网络安全 / 学术 91 个平台热搜的自动采集、归档与可视化</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#f6f7f9"/>
@@ -36,23 +36,23 @@
       <text x="138" y="84" font-size="13" fill="#5b6470" text-anchor="middle" letter-spacing="1">每日热搜档案</text>
 
       <text x="70" y="164" font-size="60" font-weight="700" fill="url(#titleGrad)" letter-spacing="0.5">EverydayNews</text>
-      <text x="72" y="200" font-size="19" fill="#5b6470">83 个平台热搜的自动采集、归档与可视化</text>
+      <text x="72" y="200" font-size="19" fill="#5b6470">91 个平台热搜的自动采集、归档与可视化</text>
 
       <g font-size="13">
         <rect x="72" y="214" width="104" height="28" rx="14" fill="#f0f1f4" stroke="#e3e5e9"/>
-        <text x="124" y="232" fill="#5b6470" text-anchor="middle">83 个平台</text>
+        <text x="124" y="232" fill="#5b6470" text-anchor="middle">91 个平台</text>
         <rect x="188" y="214" width="104" height="28" rx="14" fill="#f0f1f4" stroke="#e3e5e9"/>
-        <text x="240" y="232" fill="#5b6470" text-anchor="middle">8 个分组</text>
-        <rect x="304" y="214" width="220" height="28" rx="14" fill="#f0f1f4" stroke="#e3e5e9"/>
-        <text x="414" y="232" fill="#5b6470" text-anchor="middle">政策 · 体育 · 天气</text>
+        <text x="240" y="232" fill="#5b6470" text-anchor="middle">9 个分组</text>
+        <rect x="304" y="214" width="252" height="28" rx="14" fill="#f0f1f4" stroke="#e3e5e9"/>
+        <text x="430" y="232" fill="#5b6470" text-anchor="middle">政策 · 体育 · 天气 · 网络安全</text>
       </g>
 
       <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#8b93a1">
-        <text x="72" y="292">1164 天</text>
+        <text x="72" y="292">1165 天</text>
         <text x="150" y="292" fill="#8b93a1">·</text>
-        <text x="168" y="292">893,391 条</text>
+        <text x="168" y="292">898,407 条</text>
         <text x="286" y="292" fill="#8b93a1">·</text>
-        <text x="304" y="292">83 个平台</text>
+        <text x="304" y="292">91 个平台</text>
       </g>
       <text x="72" y="322" font-size="12" fill="#8b93a1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">dynesshely.github.io/EverydayNews</text>
     </g>

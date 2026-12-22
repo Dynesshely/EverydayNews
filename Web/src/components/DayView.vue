@@ -25,6 +25,7 @@ const overviewTitle = computed(() => {
   if (store.currentGroup === "policy") return "政策动态";
   if (store.currentGroup === "sports") return "体育";
   if (store.currentGroup === "weather") return "天气与灾害";
+  if (store.currentGroup === "security") return "网络安全";
   if (store.currentGroup === "academic") return "学术前沿";
   return "全部平台";
 });

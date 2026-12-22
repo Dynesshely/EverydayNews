@@ -1,7 +1,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
-  <img alt="EverydayNews — 83 个平台热搜的自动采集、归档与可视化" src="assets/banner-light.svg" width="100%">
+  <img alt="EverydayNews — 91 个平台热搜的自动采集、归档与可视化" src="assets/banner-light.svg" width="100%">
 </picture>
 
 <p align="center">
@@ -25,26 +25,27 @@
 
 ## 概览
 
-**EverydayNews** 是一个面向中文互联网热搜榜的自动化归档项目：约每 8 小时抓取一次，覆盖 **国内 / 国际 / 媒体 / 财经 / 政策 / 体育 / 天气 / 学术** 八组共 **83 个来源**（百度、微博、中国新闻网、BBC、纽约时报、CNBC、新浪财经、国务院政策、BBC Sport、气象预警、Hacker News、arXiv 等），把每次快照以 CSV 落进 Git 仓库，再由前端构建脚本转成 JSON，最终以 SPA 的形式提供浏览、检索、趋势回看与分享海报。
+**EverydayNews** 是一个面向中文互联网热搜榜的自动化归档项目：约每 8 小时抓取一次，覆盖 **国内 / 国际 / 媒体 / 财经 / 政策 / 体育 / 天气 / 网络安全 / 学术** 九组共 **91 个来源**（百度、微博、中国新闻网、BBC、纽约时报、CNBC、新浪财经、国务院政策、BBC Sport、气象预警、Hacker News、arXiv 等），把每次快照以 CSV 落进 Git 仓库，再由前端构建脚本转成 JSON，最终以 SPA 的形式提供浏览、检索、趋势回看与分享海报。
 
 它想解决的问题很简单——热搜是**易逝**的。榜单刷新之后，当天上过什么、排到第几、热度多少，就没有地方能完整查到了。这里把「每小时都在变」的东西固化成可按天翻阅的档案。
 
 | 项目 | 数据 |
 | --- | --- |
 | 采集频率 | 约每 8 小时一次（每 2 小时检查一次，错过的档会自动补抓） |
-| 覆盖日期 | 2023-10-16 起，已归档 **1164 天** |
-| 条目总量 | **893,391 条**（国内 23 / 国际 17 / 媒体 14 / 财经 11 / 政策 1 / 体育 3 / 天气 1 / 学术 13 个来源） |
+| 覆盖日期 | 2023-10-16 起，已归档 **1165 天** |
+| 条目总量 | **898,407 条**（国内 23 / 国际 17 / 媒体 14 / 财经 11 / 政策 1 / 体育 3 / 天气 1 / 网络安全 8 / 学术 13 个来源） |
 | 数据格式 | 原始归档 CSV，前端数据 JSON |
 
 **主要功能**
 
-- **首页概览**：最新日期的全部平台速览卡（每源 Top 5 / 封面网格），按国内 / 国际 / 媒体 / 财经 / 政策 / 体育 / 天气 / 学术分组
+- **首页概览**：最新日期的全部平台速览卡（每源 Top 5 / 封面网格），按国内 / 国际 / 媒体 / 财经 / 政策 / 体育 / 天气 / 网络安全 / 学术分组
 - **日期浏览**：按天翻看历史快照，仅开放有数据的日期
 - **媒体速览**：新增「媒体」分组，按国家/媒体展示当天要闻（官方 RSS，每天 1 次）
 - **财经速览**：新增「财经」分组，资讯 + 行情/指标两种卡片（指数、汇率、商品、美债、加密、宏观）
 - **政策 / 体育 / 天气**：政策卡片（发文机关/文号/日期）、赛果卡片（联赛/比分/时间）、预警事件卡片
+- **网络安全**：8 个安全源；CISA KEV 使用 `vuln` 卡片（CVE 编号、厂商/产品、加入日期、勒索利用标记）
 - **AI 翻译**：用自己的 OpenAI 兼容接口翻译卡片标题；左下角「译」FAB 打开面板：配置 API / 目标语言 / 开始翻译；Base URL / Key / 模型保存在本机 localStorage（**明文**，设置弹窗内已提示风险），译文按标题缓存，重复访问不会重复调用
-- **平台筛选**：全部 / 国内 / 国际 / 媒体 / 财经 / 政策 / 体育 / 天气 / 学术 + 单平台视图，单平台展示全量条目
+- **平台筛选**：全部 / 国内 / 国际 / 媒体 / 财经 / 政策 / 体育 / 天气 / 网络安全 / 学术 + 单平台视图，单平台展示全量条目
 - **全文检索**：客户端分块索引，精确匹配走子串扫描、模糊匹配走 Fuse.js；分块并发加载、可取消、结果渐进出现，并按平台 + 标题去重
 - **趋势回看**：点任意标题查看该话题在历史快照中的排名变化（ECharts）
 - **分享海报**：右下角 FAB / 卡片分享按钮，生成带二维码的整页或单平台海报（PNG）
@@ -60,7 +61,7 @@
 flowchart LR
   cron["GitHub Actions<br/>每 2 小时检查一次"] --> gate{"距上次快照 ≥ 7h？"}
   gate -->|"否"| skip["跳过，不占 runner"]
-  gate -->|"是"| fetchers["Fetchers<br/>国内 / 国际 / 媒体 / 财经 / 政策 / 体育 / 天气 / 学术"]
+  gate -->|"是"| fetchers["Fetchers<br/>国内 / 国际 / 媒体 / 财经 / 政策 / 体育 / 天气 / 网络安全 / 学术"]
   fetchers --> archive["News/CN · INTL<br/>CSV + 归档"]
   archive --> build["build-index.py<br/>CSV → JSON"]
   build --> spa["Vue 3 SPA"]
@@ -161,6 +162,7 @@ CSV      Git        JSON        SPA
 - 政策（`News/CN`）：国务院政策文件库（puborg / 文号 / 日期）
 - 体育（`News/INTL`）：BBC Sport、卫报体育、赛果速览（TheSportsDB，五大联赛 + NBA）
 - 天气（`News/CN`）：中央气象台气象预警
+- 网络安全（`News/CN` / `News/INTL`）：The Hacker News、BleepingComputer、Krebs on Security、SecurityWeek、嘶吼、Seebug Paper、CISA 安全公告、CISA 已知被利用漏洞（KEV）
 - 学术（`News/INTL/`，界面「学术」分组）：arXiv 最新（cs.AI）、bioRxiv、medRxiv、Nature、Science、PNAS、Nature Communications、eLife、PubMed Trending、OpenAlex 高被引、Crossref 最新、ChinaXiv 最新、NCPSSD 最新文献
 
 **2. 归档（`News/CN/`）**
@@ -230,19 +232,19 @@ type NewsItem = BaiduNewsItem | WeiboNewsItem | BilibiliNewsItem
 Web/
 ├── scripts/build-index.py       CSV → JSON 预处理
 ├── public/data/                 生成的数据（不入库）
-├── public/icons/                83 个平台图标（B 站 / GitHub / PTT / 媒体 / 财经等有特殊处理）
+├── public/icons/                91 个平台图标（B 站 / GitHub / PTT / 媒体 / 财经等有特殊处理）
 ├── public/favicon.svg           品牌 logo / 站点 favicon
 └── src/
     ├── api/loader.ts            带缓存的 JSON 加载器（index/meta sessionStorage、summary localStorage）
     ├── stores/app.ts            Pinia：日期 / 分组 / 平台 / 主题 / 数据加载 / URL 恢复 / 请求序号
     ├── types/index.ts           NewsItem、DaySummary 等类型定义
     ├── utils/format.ts          日期、数字、平台名格式化
-    ├── utils/sources.ts         83 个源的注册表（label / group / color / heatLabel）+ 搜索分块键
+    ├── utils/sources.ts         91 个源的注册表（label / group / color / heatLabel）+ 搜索分块键
     ├── workers/search.worker.ts 搜索 Worker（v2 分块解码、并发 + 取消 + 渐进结果 + IndexedDB 缓存）
     ├── components/
     │   ├── AppHeader.vue        品牌头 + 统计 + 主题切换
     │   ├── AppFooter.vue        页脚（统计、仓库链接、访问计数）
-    │   ├── PlatformTabs.vue     分组 tab（全部 / 国内 / 国际 / 媒体 / 财经 / 政策 / 体育 / 天气 / 学术）+ 平台下拉
+    │   ├── PlatformTabs.vue     分组 tab（全部 / 国内 / 国际 / 媒体 / 财经 / 政策 / 体育 / 天气 / 网络安全 / 学术）+ 平台下拉
     │   ├── DateNavigator.vue    日期选择（仅开放有数据的日期）+「最新」
     │   ├── SearchPanel.vue      检索面板（范围跟随当前分组/平台）
     │   ├── DayView.vue          速览网格 / 单平台的编排层（表格异步加载）

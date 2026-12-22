@@ -78,6 +78,7 @@ const scopeLabel = computed(() => {
   if (store.currentGroup === 'policy') return `政策（${store.visiblePlatformIds.length} 个）`
   if (store.currentGroup === 'sports') return `体育（${store.visiblePlatformIds.length} 个）`
   if (store.currentGroup === 'weather') return `天气（${store.visiblePlatformIds.length} 个）`
+  if (store.currentGroup === 'security') return `网络安全（${store.visiblePlatformIds.length} 个）`
   if (store.currentGroup === 'academic') return `学术平台（${store.visiblePlatformIds.length} 个）`
   return `全部平台（${store.visiblePlatformIds.length} 个）`
 })

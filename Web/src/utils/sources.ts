@@ -4,8 +4,8 @@
 export interface SourceMeta {
   id: string
   label: string
-  group: 'cn' | 'intl' | 'media' | 'finance' | 'policy' | 'sports' | 'weather' | 'academic'
-  kind?: 'quote' | 'policy' | 'score' | 'event'
+  group: 'cn' | 'intl' | 'media' | 'finance' | 'policy' | 'sports' | 'weather' | 'security' | 'academic'
+  kind?: 'quote' | 'policy' | 'score' | 'event' | 'vuln'
   color: string
   heatLabel: string
 }
@@ -94,6 +94,14 @@ export const SOURCES: SourceMeta[] = [
   { id: "guardian-sport", label: "卫报体育（英）", group: "sports", color: "#052962", heatLabel: "" },
   { id: "sports-scores", label: "赛果速览", group: "sports", color: "#0f766e", heatLabel: "", kind: "score" },
   { id: "nmc-alarm", label: "气象预警（中）", group: "weather", color: "#0284c7", heatLabel: "", kind: "event" },
+  { id: "thehackernews", label: "The Hacker News（英）", group: "security", color: "#e11d48", heatLabel: "" },
+  { id: "bleepingcomputer", label: "BleepingComputer（英）", group: "security", color: "#2563eb", heatLabel: "" },
+  { id: "krebs", label: "Krebs on Security（英）", group: "security", color: "#0f766e", heatLabel: "" },
+  { id: "securityweek", label: "SecurityWeek（英）", group: "security", color: "#b91c1c", heatLabel: "" },
+  { id: "4hou", label: "嘶吼（中）", group: "security", color: "#f97316", heatLabel: "" },
+  { id: "seebug-paper", label: "Seebug Paper（中）", group: "security", color: "#6d28d9", heatLabel: "" },
+  { id: "cisa-advisories", label: "CISA 安全公告（美）", group: "security", color: "#1e3a8a", heatLabel: "" },
+  { id: "cisa-kev", label: "CISA 已知被利用漏洞（美）", group: "security", color: "#1e3a8a", heatLabel: "", kind: "vuln" },
 ]
 
 const SOURCE_MAP = new Map(SOURCES.map(s => [s.id, s]))

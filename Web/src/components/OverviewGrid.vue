@@ -28,7 +28,7 @@ const emit = defineEmits<{
   (e: "select", platform: string): void;
 }>();
 
-type CardKind = "video" | "rich" | "list" | "quote" | "policy" | "score" | "event";
+type CardKind = "video" | "rich" | "list" | "quote" | "policy" | "score" | "event" | "vuln";
 
 interface Card {
   id: string;
@@ -114,7 +114,9 @@ const cards = computed<Card[]>(() => {
                 ? "score"
                 : sourceMeta(p)?.kind === "event"
                   ? "event"
-                  : RICH_PLATFORMS.has(p)
+                  : sourceMeta(p)?.kind === "vuln"
+                    ? "vuln"
+                    : RICH_PLATFORMS.has(p)
                     ? "rich"
                     : "list",
     }));
@@ -353,6 +355,28 @@ function secondLine(id: string, item: SummaryTopItem): string {
             <span class="truncate">{{ item.nickname }}</span>
             <span class="shrink-0 tabular-nums">▶ {{ formatNumber(item.views ?? 0) }}</span>
             <span class="shrink-0 tabular-nums">💬 {{ formatNumber(item.comments ?? 0) }}</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- CISA KEV：CVE + 厂商/产品 + 加入日期 + 勒索标记 -->
+      <div v-else-if="card.kind === 'vuln'" class="mt-3 flex flex-col gap-2.5">
+        <a
+          v-for="item in card.top"
+          :key="item.rank"
+          :href="item.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="block rounded-lg px-1 py-1 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
+        >
+          <div class="text-sm leading-snug text-gray-800 dark:text-gray-100">{{ item.title }}</div>
+          <div class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-gray-400 dark:text-gray-500">
+            <span
+              v-if="item.ransomware === 'Known'"
+              class="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-600 dark:text-amber-400"
+            >勒索利用</span>
+            <span>{{ item.vendor }} · {{ item.product }}</span>
+            <span v-if="item.dateAdded">· {{ item.dateAdded }}</span>
           </div>
         </a>
       </div>

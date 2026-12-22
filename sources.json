@@ -730,5 +730,101 @@
     "dir": "CN",
     "kind": "event",
     "limit": 12
+  },
+  "thehackernews": {
+    "label": "The Hacker News（英）",
+    "group": "security",
+    "color": "#e11d48",
+    "heatLabel": "",
+    "minRows": 5,
+    "country": "US",
+    "lang": "en",
+    "dir": "INTL",
+    "limit": 20,
+    "feed": "https://feeds.feedburner.com/TheHackersNews"
+  },
+  "bleepingcomputer": {
+    "label": "BleepingComputer（英）",
+    "group": "security",
+    "color": "#2563eb",
+    "heatLabel": "",
+    "minRows": 5,
+    "country": "US",
+    "lang": "en",
+    "dir": "INTL",
+    "limit": 20,
+    "feed": "https://www.bleepingcomputer.com/feed/"
+  },
+  "krebs": {
+    "label": "Krebs on Security（英）",
+    "group": "security",
+    "color": "#0f766e",
+    "heatLabel": "",
+    "minRows": 3,
+    "country": "US",
+    "lang": "en",
+    "dir": "INTL",
+    "limit": 20,
+    "feed": "https://krebsonsecurity.com/feed/"
+  },
+  "securityweek": {
+    "label": "SecurityWeek（英）",
+    "group": "security",
+    "color": "#b91c1c",
+    "heatLabel": "",
+    "minRows": 3,
+    "country": "US",
+    "lang": "en",
+    "dir": "INTL",
+    "limit": 20,
+    "feed": "https://www.securityweek.com/feed/"
+  },
+  "4hou": {
+    "label": "嘶吼（中）",
+    "group": "security",
+    "color": "#f97316",
+    "heatLabel": "",
+    "minRows": 5,
+    "country": "CN",
+    "lang": "zh",
+    "dir": "CN",
+    "limit": 20,
+    "feed": "https://www.4hou.com/feed"
+  },
+  "seebug-paper": {
+    "label": "Seebug Paper（中）",
+    "group": "security",
+    "color": "#6d28d9",
+    "heatLabel": "",
+    "minRows": 5,
+    "country": "CN",
+    "lang": "zh",
+    "dir": "CN",
+    "limit": 20,
+    "feed": "https://paper.seebug.org/rss/"
+  },
+  "cisa-advisories": {
+    "label": "CISA 安全公告（美）",
+    "group": "security",
+    "color": "#1e3a8a",
+    "heatLabel": "",
+    "minRows": 5,
+    "country": "US",
+    "lang": "en",
+    "dir": "INTL",
+    "limit": 20,
+    "feed": "https://www.cisa.gov/cybersecurity-advisories/all.xml"
+  },
+  "cisa-kev": {
+    "label": "CISA 已知被利用漏洞（美）",
+    "group": "security",
+    "color": "#1e3a8a",
+    "heatLabel": "",
+    "minRows": 3,
+    "country": "US",
+    "lang": "en",
+    "dir": "INTL",
+    "limit": 20,
+    "kind": "vuln"
   }
 }

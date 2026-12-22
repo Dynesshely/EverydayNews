@@ -1342,7 +1342,7 @@ ADAPTERS = {
 FEED_META = {
     key: value
     for key, value in json.loads((ROOT / "sources.json").read_text(encoding="utf-8")).items()
-    if value.get("group") in ("media", "finance", "sports") and value.get("feed")
+    if value.get("group") in ("media", "finance", "sports", "security") and value.get("feed")
 }
 
 
@@ -1815,7 +1815,42 @@ ADAPTERS.update(
     }
 )
 
-DAILY_SOURCES = set(FEED_META) | set(FINANCE_JSON_SOURCES) | {"sports-scores", "gov-policy"}
+def fetch_cisa_kev() -> list[dict]:
+    data = get_json(
+        "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+    )
+    rows = data.get("vulnerabilities") or []
+    rows = sorted(rows, key=lambda row: row.get("dateAdded") or "", reverse=True)
+    items: list[dict] = []
+    for row in rows[:20]:
+        cve = (row.get("cveID") or "").strip()
+        name = (row.get("vulnerabilityName") or "").strip()
+        if not cve or not name:
+            continue
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": f"{cve} · {name}",
+                "url": f"https://nvd.nist.gov/vuln/detail/{cve}",
+                "heat": "",
+                "extra": {
+                    "cve": cve,
+                    "vendor": row.get("vendorProject") or "",
+                    "product": row.get("product") or "",
+                    "dateAdded": row.get("dateAdded") or "",
+                    "dueDate": row.get("dueDate") or "",
+                    "ransomware": row.get("knownRansomwareCampaignUse") or "",
+                },
+            }
+        )
+    if not items:
+        raise RuntimeError("empty KEV catalog")
+    return items
+
+
+ADAPTERS.update({"cisa-kev": ("INTL", fetch_cisa_kev)})
+
+DAILY_SOURCES = set(FEED_META) | set(FINANCE_JSON_SOURCES) | {"sports-scores", "gov-policy", "cisa-kev"}
 
 
 def write_snapshot(root: Path, source: str, region: str, items: list[dict], now: datetime) -> Path:
