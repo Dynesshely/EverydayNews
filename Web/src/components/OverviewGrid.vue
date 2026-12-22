@@ -14,6 +14,14 @@ const ai = useAiStore();
 ai.load();
 const message = useMessage();
 
+function severityClass(severity?: string) {
+  const value = (severity || "").toUpperCase();
+  if (value === "CRITICAL") return "bg-red-500/15 text-red-600 dark:text-red-400";
+  if (value === "HIGH") return "bg-orange-500/15 text-orange-600 dark:text-orange-400";
+  if (value === "MODERATE" || value === "MEDIUM") return "bg-amber-500/15 text-amber-600 dark:text-amber-400";
+  return "bg-gray-500/10 text-gray-500 dark:text-gray-400";
+}
+
 async function toggleTranslate(card: Card) {
   const ok = await ai.toggleCard(card.id, card.top.map((item) => item.title));
   if (!ok && ai.lastError) message.error(ai.lastError, { duration: 6000 });
@@ -372,10 +380,15 @@ function secondLine(id: string, item: SummaryTopItem): string {
           <div class="text-sm leading-snug text-gray-800 dark:text-gray-100">{{ item.title }}</div>
           <div class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-gray-400 dark:text-gray-500">
             <span
+              v-if="item.severity"
+              class="rounded px-1.5 py-0.5"
+              :class="severityClass(item.severity)"
+            >{{ item.severity }}</span>
+            <span
               v-if="item.ransomware === 'Known'"
               class="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-600 dark:text-amber-400"
             >勒索利用</span>
-            <span>{{ item.vendor }} · {{ item.product }}</span>
+            <span v-if="item.vendor || item.product">{{ item.vendor }} · {{ item.product }}</span>
             <span v-if="item.dateAdded">· {{ item.dateAdded }}</span>
           </div>
         </a>
