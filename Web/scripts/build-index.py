@@ -587,7 +587,7 @@ def main():
         last = snapshots[-1] if snapshots else {"items": []}
         # 速览卡要按平台展示不同内容（B 站封面、GitHub 描述等），这里带完整 item 字段（top 5）
         kind = SOURCES.get(platform, {}).get("kind")
-        if kind in ("quote", "policy", "score", "event"):
+        if kind in ("quote", "policy", "score", "event", "vuln"):
             top_count = 12
         elif platform in ("bilibili", "bilibili-ranking"):
             top_count = 6

@@ -18,11 +18,12 @@ const groups: { label: string; value: SourceGroup }[] = [
   { label: '政策', value: 'policy' },
   { label: '体育', value: 'sports' },
   { label: '天气', value: 'weather' },
+  { label: '网络安全', value: 'security' },
   { label: '学术', value: 'academic' },
 ]
 
 const platformOptions = computed(() => {
-  const shown = store.currentGroup === 'all' ? ['cn', 'intl', 'media', 'finance', 'policy', 'sports', 'weather', 'academic'] : [store.currentGroup]
+  const shown = store.currentGroup === 'all' ? ['cn', 'intl', 'media', 'finance', 'policy', 'sports', 'weather', 'security', 'academic'] : [store.currentGroup]
   return shown.map((g) => ({
     type: 'group' as const,
     label: groupLabel(g),
@@ -42,6 +43,7 @@ function groupLabel(g: string) {
   if (g === 'policy') return '政策'
   if (g === 'sports') return '体育'
   if (g === 'weather') return '天气'
+  if (g === 'security') return '网络安全'
   return '学术'
 }
 

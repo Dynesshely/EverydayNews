@@ -8,7 +8,7 @@ const props = withDefaults(defineProps<{ platform: string; size?: 'sm' | 'md' }>
 
 const failed = ref(false)
 const isMedia = computed(() =>
-  ['media', 'finance', 'policy', 'sports', 'weather'].includes(sourceMeta(props.platform)?.group ?? ''),
+  ['media', 'finance', 'policy', 'sports', 'weather', 'security'].includes(sourceMeta(props.platform)?.group ?? ''),
 )
 
 const baseClass = computed(() => (props.size === 'sm' ? 'size-4' : 'size-5'))

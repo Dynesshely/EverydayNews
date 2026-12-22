@@ -109,6 +109,14 @@ export interface SummaryTopItem {
   homeScore?: number | null
   awayScore?: number | null
   status?: string
+  cve?: string
+  vendor?: string
+  product?: string
+  dateAdded?: string
+  dueDate?: string
+  ransomware?: string
+  severity?: string
+  cvss?: string
   // 按源不同的可选字段（B 站封面、GitHub 描述、HN 评论数等）
   image?: string
   nickname?: string

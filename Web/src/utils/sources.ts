@@ -4,8 +4,8 @@
 export interface SourceMeta {
   id: string
   label: string
-  group: 'cn' | 'intl' | 'media' | 'finance' | 'policy' | 'sports' | 'weather' | 'academic'
-  kind?: 'quote' | 'policy' | 'score' | 'event'
+  group: 'cn' | 'intl' | 'media' | 'finance' | 'policy' | 'sports' | 'weather' | 'security' | 'academic'
+  kind?: 'quote' | 'policy' | 'score' | 'event' | 'vuln'
   color: string
   heatLabel: string
 }
@@ -94,6 +94,27 @@ export const SOURCES: SourceMeta[] = [
   { id: "guardian-sport", label: "卫报体育（英）", group: "sports", color: "#052962", heatLabel: "" },
   { id: "sports-scores", label: "赛果速览", group: "sports", color: "#0f766e", heatLabel: "", kind: "score" },
   { id: "nmc-alarm", label: "气象预警（中）", group: "weather", color: "#0284c7", heatLabel: "", kind: "event" },
+  { id: "thehackernews", label: "The Hacker News（英）", group: "security", color: "#e11d48", heatLabel: "" },
+  { id: "bleepingcomputer", label: "BleepingComputer（英）", group: "security", color: "#2563eb", heatLabel: "" },
+  { id: "krebs", label: "Krebs on Security（英）", group: "security", color: "#0f766e", heatLabel: "" },
+  { id: "securityweek", label: "SecurityWeek（英）", group: "security", color: "#b91c1c", heatLabel: "" },
+  { id: "4hou", label: "嘶吼（中）", group: "security", color: "#f97316", heatLabel: "" },
+  { id: "seebug-paper", label: "Seebug Paper（中）", group: "security", color: "#6d28d9", heatLabel: "" },
+  { id: "cisa-advisories", label: "CISA 安全公告（美）", group: "security", color: "#1e3a8a", heatLabel: "" },
+  { id: "cisa-kev", label: "CISA 已知被利用漏洞（美）", group: "security", color: "#1e3a8a", heatLabel: "", kind: "vuln" },
+  { id: "cisa-ics", label: "CISA 工控安全公告（美）", group: "security", color: "#1e3a8a", heatLabel: "" },
+  { id: "zdi", label: "ZDI 0day 公告（美）", group: "security", color: "#7c3aed", heatLabel: "" },
+  { id: "nvd", label: "NVD 严重漏洞（美）", group: "security", color: "#334155", heatLabel: "", kind: "vuln" },
+  { id: "github-advisories", label: "GitHub 安全公告（美）", group: "security", color: "#24292f", heatLabel: "", kind: "vuln" },
+  { id: "project-zero", label: "Project Zero（美）", group: "security", color: "#1a73e8", heatLabel: "" },
+  { id: "sans-isc", label: "SANS ISC（美）", group: "security", color: "#0d9488", heatLabel: "" },
+  { id: "talos", label: "Talos（美）", group: "security", color: "#0ea5e9", heatLabel: "" },
+  { id: "unit42", label: "Unit 42（美）", group: "security", color: "#ea580c", heatLabel: "" },
+  { id: "msrc", label: "MSRC 安全更新（美）", group: "security", color: "#0078d4", heatLabel: "" },
+  { id: "chrome-releases", label: "Chrome Releases（美）", group: "security", color: "#1a73e8", heatLabel: "" },
+  { id: "google-security", label: "Google 安全博客（美）", group: "security", color: "#1a73e8", heatLabel: "" },
+  { id: "github-security", label: "GitHub 安全博客（美）", group: "security", color: "#24292f", heatLabel: "" },
+  { id: "exploit-db", label: "Exploit-DB（美）", group: "security", color: "#111827", heatLabel: "" },
 ]
 
 const SOURCE_MAP = new Map(SOURCES.map(s => [s.id, s]))

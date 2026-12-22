@@ -1342,7 +1342,7 @@ ADAPTERS = {
 FEED_META = {
     key: value
     for key, value in json.loads((ROOT / "sources.json").read_text(encoding="utf-8")).items()
-    if value.get("group") in ("media", "finance", "sports") and value.get("feed")
+    if value.get("group") in ("media", "finance", "sports", "security") and value.get("feed")
 }
 
 
@@ -1815,7 +1815,154 @@ ADAPTERS.update(
     }
 )
 
-DAILY_SOURCES = set(FEED_META) | set(FINANCE_JSON_SOURCES) | {"sports-scores", "gov-policy"}
+def fetch_cisa_kev() -> list[dict]:
+    data = get_json(
+        "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+    )
+    rows = data.get("vulnerabilities") or []
+    rows = sorted(rows, key=lambda row: row.get("dateAdded") or "", reverse=True)
+    items: list[dict] = []
+    for row in rows[:20]:
+        cve = (row.get("cveID") or "").strip()
+        name = (row.get("vulnerabilityName") or "").strip()
+        if not cve or not name:
+            continue
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": f"{cve} · {name}",
+                "url": f"https://nvd.nist.gov/vuln/detail/{cve}",
+                "heat": "",
+                "extra": {
+                    "cve": cve,
+                    "vendor": row.get("vendorProject") or "",
+                    "product": row.get("product") or "",
+                    "dateAdded": row.get("dateAdded") or "",
+                    "dueDate": row.get("dueDate") or "",
+                    "ransomware": row.get("knownRansomwareCampaignUse") or "",
+                },
+            }
+        )
+    if not items:
+        raise RuntimeError("empty KEV catalog")
+    return items
+
+
+ADAPTERS.update({"cisa-kev": ("INTL", fetch_cisa_kev)})
+
+def fetch_nvd_critical() -> list[dict]:
+    today = datetime.now(BJT).date()
+    items: list[dict] = []
+    for days in (7, 30):
+        start = today - timedelta(days=days)
+        url = (
+            "https://services.nvd.nist.gov/rest/json/cves/2.0"
+            f"?pubStartDate={start.isoformat()}T00:00:00.000"
+            f"&pubEndDate={today.isoformat()}T23:59:59.999"
+            "&cvssV3Severity=CRITICAL&resultsPerPage=200"
+        )
+        try:
+            data = get_json(url, headers={"Accept": "application/json"})
+        except Exception:
+            continue
+        rows = data.get("vulnerabilities") or []
+        for row in rows:
+            cve = row.get("cve") or {}
+            cid = (cve.get("id") or "").strip()
+            desc = next(
+                (d.get("value") or "" for d in cve.get("descriptions", []) if d.get("lang") == "en"),
+                "",
+            )
+            desc = " ".join(desc.split())
+            if not cid or not desc:
+                continue
+            metrics = cve.get("metrics") or {}
+            score = ""
+            for key in ("cvssMetricV31", "cvssMetricV30", "cvssMetricV2"):
+                arr = metrics.get(key) or []
+                if arr:
+                    score = str((arr[0].get("cvssData") or {}).get("baseScore") or "")
+                    break
+            items.append(
+                {
+                    "rank": 0,
+                    "title": f"{cid} · {desc[:140]}",
+                    "url": f"https://nvd.nist.gov/vuln/detail/{cid}",
+                    "heat": "",
+                    "extra": {
+                        "cve": cid,
+                        "severity": "CRITICAL",
+                        "cvss": score,
+                        "dateAdded": (cve.get("published") or "")[:10],
+                        "vendor": "",
+                        "product": "",
+                    },
+                }
+            )
+        if items:
+            break
+    if not items:
+        raise RuntimeError("empty result")
+    items.sort(key=lambda item: item["extra"].get("dateAdded") or "", reverse=True)
+    items = items[:20]
+    for index, item in enumerate(items, 1):
+        item["rank"] = index
+    return items
+
+
+def fetch_github_advisories() -> list[dict]:
+    data = get_json(
+        "https://api.github.com/advisories?per_page=20",
+        headers={
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
+    )
+    if not isinstance(data, list) or not data:
+        raise RuntimeError("empty result")
+    items: list[dict] = []
+    for row in data[:20]:
+        ghsa = (row.get("ghsa_id") or "").strip()
+        summary = " ".join((row.get("summary") or "").split())
+        if not ghsa or not summary:
+            continue
+        vulns = row.get("vulnerabilities") or []
+        package = (vulns[0].get("package") or {}) if vulns else {}
+        cve = (row.get("cve_id") or ghsa).strip()
+        items.append(
+            {
+                "rank": len(items) + 1,
+                "title": f"{cve} · {summary}",
+                "url": row.get("html_url") or f"https://github.com/advisories/{ghsa}",
+                "heat": "",
+                "extra": {
+                    "cve": cve,
+                    "severity": (row.get("severity") or "").upper(),
+                    "vendor": package.get("ecosystem") or "",
+                    "product": package.get("name") or "",
+                    "dateAdded": (row.get("published_at") or "")[:10],
+                },
+            }
+        )
+    if not items:
+        raise RuntimeError("empty result")
+    return items
+
+
+ADAPTERS.update(
+    {
+        "nvd": ("INTL", fetch_nvd_critical),
+        "github-advisories": ("INTL", fetch_github_advisories),
+    }
+)
+
+DAILY_SOURCES = set(FEED_META) | set(FINANCE_JSON_SOURCES) | {
+    "sports-scores",
+    "gov-policy",
+    "cisa-kev",
+    "nvd",
+    "github-advisories",
+}
 
 
 def write_snapshot(root: Path, source: str, region: str, items: list[dict], now: datetime) -> Path:
