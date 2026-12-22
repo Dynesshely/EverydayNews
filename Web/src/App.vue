@@ -15,6 +15,7 @@ const TrendChart = defineAsyncComponent(() => import('./components/TrendChart.vu
 const ShareFab = defineAsyncComponent(() => import('./components/ShareFab.vue'))
 const ShareDialog = defineAsyncComponent(() => import('./components/ShareDialog.vue'))
 const AiSettingsDialog = defineAsyncComponent(() => import('./components/AiSettingsDialog.vue'))
+const AiTranslateFab = defineAsyncComponent(() => import('./components/AiTranslateFab.vue'))
 
 const store = useAppStore()
 store.hydrateFromQuery(location.search)
@@ -263,6 +264,7 @@ watch(() => store.themeMode, (mode) => {
             <ShareFab />
             <ShareDialog />
             <AiSettingsDialog />
+            <AiTranslateFab />
             <TrendChart v-if="trendVisible" ref="trendRef" />
           </div>
         </div>

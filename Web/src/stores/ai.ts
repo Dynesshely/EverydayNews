@@ -72,6 +72,9 @@ export const useAiStore = defineStore('ai', {
     loaded: false,
     showSettings: false,
     lastError: '',
+    pageCards: [] as { id: string; titles: string[] }[],
+    translatingAll: false,
+    allProgress: { done: 0, total: 0 },
   }),
 
   getters: {
@@ -89,6 +92,43 @@ export const useAiStore = defineStore('ai', {
     openSettings() {
       this.load()
       this.showSettings = true
+    },
+
+    setPageCards(cards: { id: string; titles: string[] }[]) {
+      this.pageCards = cards
+    },
+
+    setTargetLang(lang: string) {
+      this.load()
+      this.settings = { ...this.settings, targetLang: lang }
+      this.activeCards = {}
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(this.settings))
+      } catch {
+        /* ignore */
+      }
+    },
+
+    async translateAll() {
+      this.load()
+      this.lastError = ''
+      if (!this.configured) {
+        this.showSettings = true
+        return
+      }
+      if (this.translatingAll) return
+      const pending = this.pageCards.filter((card) => !this.activeCards[card.id] && card.titles.length > 0)
+      this.translatingAll = true
+      this.allProgress = { done: 0, total: pending.length }
+      try {
+        for (const card of pending) {
+          await this.toggleCard(card.id, card.titles)
+          this.allProgress.done += 1
+          if (this.lastError) break
+        }
+      } finally {
+        this.translatingAll = false
+      }
     },
 
     saveSettings(next: AiSettings) {

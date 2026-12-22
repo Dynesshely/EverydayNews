@@ -8,6 +8,7 @@ import { NaiveUiResolver } from 'unplugin-vue-components/resolvers'
 export default defineConfig({
   base: '/EverydayNews/',
   server: {
+    host: '0.0.0.0',
     port: 52611,
     strictPort: true,
     // 编辑器 / 格式化器做原子写入时会在同目录产生 .*.tmpdir、.*.tmp 等临时文件，

@@ -120,6 +120,14 @@ const cards = computed<Card[]>(() => {
     }));
 });
 
+watch(
+  cards,
+  (list) => {
+    ai.setPageCards(list.map((card) => ({ id: card.id, titles: card.top.map((item) => item.title) })))
+  },
+  { immediate: true },
+)
+
 // --- 瀑布流：grid + 行跨度（支持跨列卡片） ---
 const spans = ref<Record<string, number>>({})
 const cardEls = new Map<string, HTMLElement>()
