@@ -1,0 +1,11 @@
+rank,title,url,heat,extra
+1,Concurrency in the Linux IP stack using RSS and IP fragmentation,https://projectzero.google/2026/12/linux-ip-concurrency.html,,"{""section"": """", ""published"": ""2026-12-18T00:00:00-08:00""}"
+2,"Testing ubiquitous binary formats, Part 1: zlib(s)",https://projectzero.google/2026/12/ubiquitous-binary-zlib.html,,"{""section"": """", ""published"": ""2026-12-10T00:00:00-08:00""}"
+3,VirtualBox Process Hardening on Windows 2026 Edition: What’s a Single Bit Between Friends?,https://projectzero.google/2026/11/virtualbox-process-hardening.html,,"{""section"": """", ""published"": ""2026-11-23T00:00:00-08:00""}"
+4,Policy and Disclosure: 2026 Edition,https://projectzero.google/2026/11/disclosure-policy.html,,"{""section"": """", ""published"": ""2026-11-13T00:00:00-08:00""}"
+5,Fuzzers vs. AI: Comparing Fuzzilli and BigSleep on JavaScript Engines,https://projectzero.google/2026/10/fuzzing-v-AI.html,,"{""section"": """", ""published"": ""2026-10-27T00:00:00-07:00""}"
+6,How to fix a bug in a fix,https://projectzero.google/2026/10/emergency-patching.html,,"{""section"": """", ""published"": ""2026-10-06T00:00:00-07:00""}"
+7,Windows Exploitation Techniques: Dangling COM Object Registrations,https://projectzero.google/2026/09/windows-dangling-com.html,,"{""section"": """", ""published"": ""2026-09-21T00:00:00-07:00""}"
+8,Testing race conditions with memory access tracing and stack-based delay injection,https://projectzero.google/2026/09/maccconc-race-condition.html,,"{""section"": """", ""published"": ""2026-09-08T00:00:00-07:00""}"
+9,"A 0-click exploit chain for the Pixel 10: When a Door Closes, a Window Opens",https://projectzero.google/2026/05/pixel-10-exploit.html,,"{""section"": """", ""published"": ""2026-05-13T00:00:00-07:00""}"
+10,On the Effectiveness of Mutational Grammar Fuzzing,https://projectzero.google/2026/03/mutational-grammar-fuzzing.html,,"{""section"": """", ""published"": ""2026-03-05T00:00:00-08:00""}"
