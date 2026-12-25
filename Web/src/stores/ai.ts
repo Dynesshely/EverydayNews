@@ -63,6 +63,8 @@ function chatEndpoint(baseUrl: string): string {
   return base + '/chat/completions'
 }
 
+let activeAbort: AbortController | null = null
+
 export const useAiStore = defineStore('ai', {
   state: () => ({
     settings: { ...DEFAULT_SETTINGS } as AiSettings,
@@ -72,8 +74,9 @@ export const useAiStore = defineStore('ai', {
     loaded: false,
     showSettings: false,
     lastError: '',
-    pageCards: [] as { id: string; titles: string[] }[],
+    pageCards: [] as { id: string; titles: string[]; lang: string }[],
     translatingAll: false,
+    pauseRequested: false,
     allProgress: { done: 0, total: 0 },
   }),
 
@@ -94,12 +97,13 @@ export const useAiStore = defineStore('ai', {
       this.showSettings = true
     },
 
-    setPageCards(cards: { id: string; titles: string[] }[]) {
+    setPageCards(cards: { id: string; titles: string[]; lang: string }[]) {
       this.pageCards = cards
     },
 
     setTargetLang(lang: string) {
       this.load()
+      if (this.translatingAll) this.pauseAll()
       this.settings = { ...this.settings, targetLang: lang }
       this.activeCards = {}
       try {
@@ -117,18 +121,30 @@ export const useAiStore = defineStore('ai', {
         return
       }
       if (this.translatingAll) return
-      const pending = this.pageCards.filter((card) => !this.activeCards[card.id] && card.titles.length > 0)
-      this.translatingAll = true
+      this.pauseRequested = false
+      const pending = this.pageCards.filter(
+        (card) => card.lang !== this.settings.targetLang && !this.activeCards[card.id] && card.titles.length > 0,
+      )
       this.allProgress = { done: 0, total: pending.length }
+      if (pending.length === 0) return
+      this.translatingAll = true
       try {
         for (const card of pending) {
-          await this.toggleCard(card.id, card.titles)
-          this.allProgress.done += 1
-          if (this.lastError) break
+          if (this.pauseRequested) break
+          const ok = await this.toggleCard(card.id, card.titles, card.lang)
+          if (ok) this.allProgress.done += 1
+          if (this.lastError || this.pauseRequested) break
         }
       } finally {
         this.translatingAll = false
+        activeAbort = null
       }
+    },
+
+    pauseAll() {
+      if (!this.translatingAll) return
+      this.pauseRequested = true
+      activeAbort?.abort()
     },
 
     saveSettings(next: AiSettings) {
@@ -148,6 +164,7 @@ export const useAiStore = defineStore('ai', {
       } catch {
         /* ignore */
       }
+      if (this.translatingAll) this.pauseAll()
       this.settings = { ...DEFAULT_SETTINGS }
       this.cache = {}
       this.activeCards = {}
@@ -160,6 +177,8 @@ export const useAiStore = defineStore('ai', {
 
     translationFor(cardId: string, text: string): string {
       if (!this.activeCards[cardId]) return ''
+      const card = this.pageCards.find((item) => item.id === cardId)
+      if (card && card.lang === this.settings.targetLang) return ''
       return this.cache[this.keyFor(text)] || ''
     },
 
@@ -175,12 +194,13 @@ export const useAiStore = defineStore('ai', {
       }
     },
 
-    async requestTranslations(texts: string[]): Promise<string[]> {
+    async requestTranslations(texts: string[], signal?: AbortSignal): Promise<string[]> {
       const { baseUrl, apiKey, model, targetLang } = this.settings
       const endpoint = chatEndpoint(baseUrl)
       const langName = LANG_NAMES[targetLang] ?? targetLang
       const response = await fetch(endpoint, {
         method: 'POST',
+        signal,
         headers: {
           'Content-Type': 'application/json',
           Authorization: 'Bearer ' + apiKey,
@@ -234,9 +254,10 @@ export const useAiStore = defineStore('ai', {
       return parsed.map((value) => String(value ?? ''))
     },
 
-    async toggleCard(cardId: string, texts: string[]): Promise<boolean> {
+    async toggleCard(cardId: string, texts: string[], lang = ''): Promise<boolean> {
       this.load()
       this.lastError = ''
+      if (lang && lang === this.settings.targetLang) return false
       if (!this.configured) {
         this.showSettings = true
         return false
@@ -250,18 +271,24 @@ export const useAiStore = defineStore('ai', {
       const missing = unique.filter((text) => !this.cache[this.keyFor(text)])
       if (missing.length > 0) {
         this.translating[cardId] = true
+        const controller = new AbortController()
+        activeAbort = controller
         try {
-          const translated = await this.requestTranslations(missing)
+          const translated = await this.requestTranslations(missing, controller.signal)
           missing.forEach((text, index) => {
             const value = translated[index]
             if (value) this.cache[this.keyFor(text)] = value
           })
           this.persistCache()
         } catch (error) {
+          if (error && typeof error === 'object' && (error as { name?: string }).name === 'AbortError') {
+            return false
+          }
           this.lastError = error instanceof Error ? error.message : String(error)
           return false
         } finally {
           this.translating[cardId] = false
+          if (activeAbort === controller) activeAbort = null
         }
       }
 

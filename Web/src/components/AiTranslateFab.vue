@@ -20,6 +20,20 @@ const lang = computed({
   set: (value: string) => ai.setTargetLang(value),
 })
 
+const pendingCount = computed(
+  () =>
+    ai.pageCards.filter(
+      (card) =>
+        card.lang !== ai.settings.targetLang &&
+        !ai.activeCards[card.id] &&
+        card.titles.length > 0,
+    ).length,
+)
+
+const paused = computed(
+  () => ai.pauseRequested && !ai.translatingAll && ai.allProgress.done < ai.allProgress.total,
+)
+
 async function start() {
   await ai.translateAll()
   if (ai.lastError) message.error(ai.lastError, { duration: 6000 })
@@ -66,19 +80,28 @@ async function start() {
 
         <n-button
           block
-          type="primary"
+          :type="ai.translatingAll ? 'warning' : 'primary'"
           size="small"
-          :loading="ai.translatingAll"
-          @click="start"
+          :disabled="!ai.translatingAll && !ai.configured && pendingCount === 0"
+          @click="ai.translatingAll ? ai.pauseAll() : start()"
         >
-          开始翻译
+          {{ ai.translatingAll ? '暂停翻译' : paused ? '继续翻译' : '开始翻译' }}
         </n-button>
 
         <p v-if="ai.translatingAll" class="text-xs text-en-text-secondary">
           已翻译 {{ ai.allProgress.done }}/{{ ai.allProgress.total }} 张卡片
         </p>
+        <p v-else-if="paused" class="text-xs text-amber-600 dark:text-amber-400">
+          已暂停 · 完成 {{ ai.allProgress.done }}/{{ ai.allProgress.total }}
+        </p>
         <p v-if="!ai.configured" class="text-xs text-amber-600 dark:text-amber-400">
           尚未配置 API，点右上角设置
+        </p>
+        <p
+          v-else-if="!ai.translatingAll && !paused && pendingCount === 0"
+          class="text-xs text-en-text-secondary"
+        >
+          没有需要翻译的卡片（已是目标语言）
         </p>
       </div>
     </div>
