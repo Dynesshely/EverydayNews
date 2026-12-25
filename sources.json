@@ -5,7 +5,8 @@
     "color": "#ef4444",
     "heatLabel": "热度",
     "minRows": 20,
-    "legacy": true
+    "legacy": true,
+    "lang": "zh"
   },
   "weibo": {
     "label": "微博热搜",
@@ -13,7 +14,8 @@
     "color": "#f97316",
     "heatLabel": "热度",
     "minRows": 20,
-    "legacy": true
+    "legacy": true,
+    "lang": "zh"
   },
   "bilibili": {
     "label": "B站热门",
@@ -21,357 +23,408 @@
     "color": "#3b82f6",
     "heatLabel": "播放",
     "minRows": 100,
-    "legacy": true
+    "legacy": true,
+    "lang": "zh"
   },
   "zhihu": {
     "label": "知乎热榜",
     "group": "cn",
     "color": "#0066ff",
     "heatLabel": "热度",
-    "minRows": 20
+    "minRows": 20,
+    "lang": "zh"
   },
   "toutiao": {
     "label": "今日头条热榜",
     "group": "cn",
     "color": "#f43f5e",
     "heatLabel": "热度",
-    "minRows": 20
+    "minRows": 20,
+    "lang": "zh"
   },
   "bilibili-hotword": {
     "label": "B站热搜词",
     "group": "cn",
     "color": "#22d3ee",
     "heatLabel": "热度",
-    "minRows": 20
+    "minRows": 20,
+    "lang": "zh"
   },
   "36kr": {
     "label": "36Kr 热榜",
     "group": "cn",
     "color": "#0d9488",
     "heatLabel": "阅读",
-    "minRows": 10
+    "minRows": 10,
+    "lang": "zh"
   },
   "tencent-news": {
     "label": "腾讯新闻热榜",
     "group": "cn",
     "color": "#0052d9",
     "heatLabel": "",
-    "minRows": 20
+    "minRows": 20,
+    "lang": "zh"
   },
   "netease-news": {
     "label": "网易新闻热榜",
     "group": "cn",
     "color": "#d33a31",
     "heatLabel": "",
-    "minRows": 20
+    "minRows": 20,
+    "lang": "zh"
   },
   "tieba": {
     "label": "贴吧热议",
     "group": "cn",
     "color": "#3385ff",
     "heatLabel": "讨论",
-    "minRows": 10
+    "minRows": 10,
+    "lang": "zh"
   },
   "juejin": {
     "label": "掘金热榜",
     "group": "cn",
     "color": "#1e80ff",
     "heatLabel": "浏览",
-    "minRows": 20
+    "minRows": 20,
+    "lang": "zh"
   },
   "v2ex": {
     "label": "V2EX 热帖",
     "group": "cn",
     "color": "#778087",
     "heatLabel": "回复",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "zh"
   },
   "eastmoney": {
     "label": "东方财富人气榜",
     "group": "cn",
     "color": "#e60012",
     "heatLabel": "",
-    "minRows": 10
+    "minRows": 10,
+    "lang": "zh"
   },
   "netease-music": {
     "label": "网易云音乐飙升榜",
     "group": "cn",
     "color": "#c20c0c",
     "heatLabel": "热度",
-    "minRows": 20
+    "minRows": 20,
+    "lang": "zh"
   },
   "bilibili-ranking": {
     "label": "B站全站排行榜",
     "group": "cn",
     "color": "#fb7299",
     "heatLabel": "播放",
-    "minRows": 20
+    "minRows": 20,
+    "lang": "zh"
   },
   "douban-movie": {
     "label": "豆瓣热门电影",
     "group": "cn",
     "color": "#00b51d",
     "heatLabel": "评分",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "zh"
   },
   "zhihu-daily": {
     "label": "知乎日报",
     "group": "cn",
     "color": "#056de8",
     "heatLabel": "",
-    "minRows": 3
+    "minRows": 3,
+    "lang": "zh"
   },
   "qq-music": {
     "label": "QQ音乐热歌榜",
     "group": "cn",
     "color": "#31c27c",
     "heatLabel": "",
-    "minRows": 20
+    "minRows": 20,
+    "lang": "zh"
   },
   "hupu": {
     "label": "虎扑热帖",
     "group": "cn",
     "color": "#c60100",
     "heatLabel": "亮",
-    "minRows": 10
+    "minRows": 10,
+    "lang": "zh"
   },
   "smzdm": {
     "label": "什么值得买",
     "group": "cn",
     "color": "#f24848",
     "heatLabel": "",
-    "minRows": 10
+    "minRows": 10,
+    "lang": "zh"
   },
   "ithome": {
     "label": "IT之家",
     "group": "cn",
     "color": "#ff6600",
     "heatLabel": "",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "zh"
   },
   "thepaper": {
     "label": "澎湃新闻",
     "group": "cn",
     "color": "#1e4b8c",
     "heatLabel": "点赞",
-    "minRows": 10
+    "minRows": 10,
+    "lang": "zh"
   },
   "cls": {
     "label": "财联社",
     "group": "cn",
     "color": "#d22c2c",
     "heatLabel": "阅读",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "zh"
   },
   "hackernews": {
     "label": "Hacker News",
     "group": "intl",
     "color": "#ff6600",
     "heatLabel": "score",
-    "minRows": 20
+    "minRows": 20,
+    "lang": "en"
   },
   "google-trends": {
     "label": "Google Trends",
     "group": "intl",
     "color": "#4285f4",
     "heatLabel": "搜索量",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "en"
   },
   "wikipedia": {
     "label": "Wikipedia 热门",
     "group": "intl",
     "color": "#64748b",
     "heatLabel": "浏览",
-    "minRows": 20
+    "minRows": 20,
+    "lang": "en"
   },
   "github-trending": {
     "label": "GitHub Trending",
     "group": "intl",
     "color": "#111827",
     "heatLabel": "今日 Star",
-    "minRows": 10
+    "minRows": 10,
+    "lang": "en"
   },
   "bluesky": {
     "label": "Bluesky 趋势",
     "group": "intl",
     "color": "#0284c7",
     "heatLabel": "",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "en"
   },
   "mastodon": {
     "label": "Mastodon 趋势",
     "group": "intl",
     "color": "#6364ff",
     "heatLabel": "uses",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "en"
   },
   "lobsters": {
     "label": "Lobsters",
     "group": "intl",
     "color": "#dc2626",
     "heatLabel": "score",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "en"
   },
   "stackoverflow": {
     "label": "Stack Overflow 热门",
     "group": "intl",
     "color": "#f48024",
     "heatLabel": "score",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "en"
   },
   "devto": {
     "label": "DEV Community",
     "group": "intl",
     "color": "#0a0a0a",
     "heatLabel": "reactions",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "en"
   },
   "huggingface": {
     "label": "HF Daily Papers",
     "group": "intl",
     "color": "#f59e0b",
     "heatLabel": "upvotes",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "en"
   },
   "apple-charts": {
     "label": "Apple 榜单",
     "group": "intl",
     "color": "#a1a1aa",
     "heatLabel": "",
-    "minRows": 20
+    "minRows": 20,
+    "lang": "en"
   },
   "steam": {
     "label": "Steam 热销",
     "group": "intl",
     "color": "#1b2838",
     "heatLabel": "",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "en"
   },
   "netflix": {
     "label": "Netflix Top 10",
     "group": "intl",
     "color": "#e50914",
     "heatLabel": "播放小时",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "en"
   },
   "yahoo-japan": {
     "label": "Yahoo! Japan 话题",
     "group": "intl",
     "color": "#ff0033",
     "heatLabel": "",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "ja"
   },
   "google-news": {
     "label": "Google News",
     "group": "intl",
     "color": "#34a853",
     "heatLabel": "",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "en"
   },
   "ptt": {
     "label": "PTT 热门看板",
     "group": "intl",
     "color": "#1e3a8a",
     "heatLabel": "",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "zh"
   },
   "yahoo-taiwan": {
     "label": "Yahoo 奇摩新闻",
     "group": "intl",
     "color": "#7c3aed",
     "heatLabel": "",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "zh"
   },
   "arxiv": {
     "label": "arXiv 最新",
     "group": "academic",
     "color": "#b31b1b",
     "heatLabel": "",
-    "minRows": 10
+    "minRows": 10,
+    "lang": "en"
   },
   "biorxiv": {
     "label": "bioRxiv 最新",
     "group": "academic",
     "color": "#4c8c4a",
     "heatLabel": "",
-    "minRows": 10
+    "minRows": 10,
+    "lang": "en"
   },
   "medrxiv": {
     "label": "medRxiv 最新",
     "group": "academic",
     "color": "#9b3a62",
     "heatLabel": "",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "en"
   },
   "nature": {
     "label": "Nature 最新",
     "group": "academic",
     "color": "#c40000",
     "heatLabel": "",
-    "minRows": 10
+    "minRows": 10,
+    "lang": "en"
   },
   "science": {
     "label": "Science 最新",
     "group": "academic",
     "color": "#1b5aad",
     "heatLabel": "",
-    "minRows": 10
+    "minRows": 10,
+    "lang": "en"
   },
   "pnas": {
     "label": "PNAS 最新",
     "group": "academic",
     "color": "#e0731b",
     "heatLabel": "",
-    "minRows": 10
+    "minRows": 10,
+    "lang": "en"
   },
   "nature-comms": {
     "label": "Nature Communications",
     "group": "academic",
     "color": "#0284c7",
     "heatLabel": "",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "en"
   },
   "elife": {
     "label": "eLife 最新",
     "group": "academic",
     "color": "#1d7a4a",
     "heatLabel": "",
-    "minRows": 10
+    "minRows": 10,
+    "lang": "en"
   },
   "pubmed-trending": {
     "label": "PubMed Trending",
     "group": "academic",
     "color": "#2c5f8a",
     "heatLabel": "",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "en"
   },
   "openalex": {
     "label": "OpenAlex 高被引",
     "group": "academic",
     "color": "#3b82f6",
     "heatLabel": "被引",
-    "minRows": 10
+    "minRows": 10,
+    "lang": "en"
   },
   "crossref": {
     "label": "Crossref 最新",
     "group": "academic",
     "color": "#1f6feb",
     "heatLabel": "",
-    "minRows": 10
+    "minRows": 10,
+    "lang": "en"
   },
   "chinaxiv": {
     "label": "ChinaXiv 最新",
     "group": "academic",
     "color": "#d74e21",
     "heatLabel": "",
-    "minRows": 10
+    "minRows": 10,
+    "lang": "zh"
   },
   "ncpssd": {
     "label": "NCPSSD 最新文献",
     "group": "academic",
     "color": "#6d28d9",
     "heatLabel": "",
-    "minRows": 5
+    "minRows": 5,
+    "lang": "zh"
   },
   "chinanews": {
     "label": "中国新闻网",

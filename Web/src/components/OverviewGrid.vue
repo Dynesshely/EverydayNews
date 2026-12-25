@@ -22,8 +22,17 @@ function severityClass(severity?: string) {
   return "bg-gray-500/10 text-gray-500 dark:text-gray-400";
 }
 
+function cardLang(card: Card): string {
+  return sourceMeta(card.id)?.lang ?? "";
+}
+
+function canTranslate(card: Card): boolean {
+  return cardLang(card) !== ai.settings.targetLang;
+}
+
 async function toggleTranslate(card: Card) {
-  const ok = await ai.toggleCard(card.id, card.top.map((item) => item.title));
+  if (!canTranslate(card)) return;
+  const ok = await ai.toggleCard(card.id, card.top.map((item) => item.title), cardLang(card));
   if (!ok && ai.lastError) message.error(ai.lastError, { duration: 6000 });
 }
 
@@ -133,7 +142,13 @@ const cards = computed<Card[]>(() => {
 watch(
   cards,
   (list) => {
-    ai.setPageCards(list.map((card) => ({ id: card.id, titles: card.top.map((item) => item.title) })))
+    ai.setPageCards(
+      list.map((card) => ({
+        id: card.id,
+        titles: card.top.map((item) => item.title),
+        lang: sourceMeta(card.id)?.lang ?? "",
+      })),
+    )
   },
   { immediate: true },
 )
@@ -317,8 +332,8 @@ function secondLine(id: string, item: SummaryTopItem): string {
             class="share-hide inline-flex size-6 items-center justify-center rounded-md transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 disabled:opacity-40 dark:hover:bg-white/10"
             :class="ai.activeCards[card.id] ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400 hover:text-blue-600 dark:text-gray-500 dark:hover:text-blue-400'"
             :aria-label="`翻译 ${card.label}`"
-            :title="ai.activeCards[card.id] ? '显示原文' : 'AI 翻译'"
-            :disabled="!!ai.translating[card.id]"
+            :title="ai.activeCards[card.id] ? '显示原文' : canTranslate(card) ? 'AI 翻译' : '已是目标语言'"
+            :disabled="!!ai.translating[card.id] || !canTranslate(card)"
             @click.stop="toggleTranslate(card)"
           >
             <n-icon :size="14"><Language /></n-icon>
@@ -378,6 +393,7 @@ function secondLine(id: string, item: SummaryTopItem): string {
           class="block rounded-lg px-1 py-1 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
         >
           <div class="text-sm leading-snug text-gray-800 dark:text-gray-100">{{ item.title }}</div>
+          <TranslationLine :card-id="card.id" :text="item.title" />
           <div class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-gray-400 dark:text-gray-500">
             <span
               v-if="item.severity"
