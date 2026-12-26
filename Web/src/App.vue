@@ -46,7 +46,10 @@ async function handleShowTrend(title: string, platform?: string) {
 // --- URL 状态：?date=YYYYMMDD&group=cn|intl&platform=<source id> ---
 function writeUrlState() {
   const params = new URLSearchParams(location.search)
-  if (store.currentDate) params.set('date', store.currentDate)
+  // 只有用户主动选择了非最新日期时才把 date 写进 URL；停在最新日期时保持干净的根地址，
+  // 避免把「当时的默认日期」永久钉在 URL 里（第二天再打开就停在旧日期）。
+  if (store.currentDate && store.currentDate !== store.latestDate) params.set('date', store.currentDate)
+  else params.delete('date')
   if (store.currentPlatform !== 'all') {
     params.set('platform', store.currentPlatform)
     params.delete('group')
@@ -60,7 +63,7 @@ function writeUrlState() {
 }
 
 watch(
-  () => [store.currentDate, store.currentGroup, store.currentPlatform],
+  () => [store.currentDate, store.latestDate, store.currentGroup, store.currentPlatform],
   () => writeUrlState(),
 )
 
