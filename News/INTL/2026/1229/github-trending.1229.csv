@@ -1,0 +1,12 @@
+rank,title,url,heat,extra
+1,0x0funky/agent-sprite-forge,https://github.com/0x0funky/agent-sprite-forge,2028,"{""description"": ""Agent skills that turn a request into 2D game art: characters, moves, maps, and now whole games you can play in the browser."", ""language"": ""Python""}"
+2,BitterSecurity/Decepticon,https://github.com/BitterSecurity/Decepticon,2514,"{""description"": ""Autonomous Hacking Agent for Red Team"", ""language"": ""Python""}"
+3,Thysrael/Horizon,https://github.com/Thysrael/Horizon,1223,"{""description"": ""📡 Your personal AI news radar. Less noise, more signal. | 用 AI 构建你专属的新闻雷达"", ""language"": ""Python""}"
+4,thisnick/agent-wechat,https://github.com/thisnick/agent-wechat,1875,"{""description"": ""Open source WeChat client alternative for desktop, CLI, API & AI agents (OpenClaw) · 开源微信客户端"", ""language"": ""Rust""}"
+5,shinyobjectz/raea,https://github.com/shinyobjectz/raea,222,"{""description"": ""Render Anything Engine: tell your AI what to make. Videos, motion graphics, 3D and games as React and TypeScript, rendered on your own GPU. Rust + Bevy, macOS, Linux and Windows."", ""language"": ""TypeScript""}"
+6,infiniflow/ragflow,https://github.com/infiniflow/ragflow,273,"{""description"": ""RAGFlow is an agent-native database: a Retrieval-Augmented Generation (RAG) engine that grew into context infrastructure."", ""language"": ""Go""}"
+7,Panniantong/Agent-Reach,https://github.com/Panniantong/Agent-Reach,1682,"{""description"": ""Give your AI agent eyes to see the entire internet. Read & search Twitter, Reddit, YouTube, GitHub, Bilibili, XiaoHongShu — one CLI, zero API fees."", ""language"": ""Python""}"
+8,mattpocock/skills,https://github.com/mattpocock/skills,1073,"{""description"": ""Skills for Real Engineers. Straight from my .agents directory."", ""language"": ""Shell""}"
+9,pbakaus/impeccable,https://github.com/pbakaus/impeccable,528,"{""description"": ""The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships."", ""language"": ""Rust""}"
+10,HeyPuter/everything,https://github.com/HeyPuter/everything,2380,"{""description"": ""We're rebuilding and open-sourcing the world’s software from scratch."", ""language"": ""JavaScript""}"
+11,NousResearch/hermes-agent,https://github.com/NousResearch/hermes-agent,365,"{""description"": ""The agent that grows with you"", ""language"": ""Python""}"
