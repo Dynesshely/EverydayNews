@@ -1,0 +1,4 @@
+rank,title,url,heat,extra
+1,中国 GDP,https://data.worldbank.org/indicator/NY.GDP.MKTP.CD?locations=CN,,"{""value"": ""19.50"", ""change"": """", ""time"": ""2025"", ""unit"": ""万亿美元""}"
+2,中国人口,https://data.worldbank.org/indicator/SP.POP.TOTL?locations=CN,,"{""value"": ""14.07"", ""change"": """", ""time"": ""2025"", ""unit"": ""亿人""}"
+3,中国失业率,https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS?locations=CN,,"{""value"": ""4.6"", ""change"": """", ""time"": ""2025"", ""unit"": ""%""}"
