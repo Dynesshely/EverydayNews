@@ -1,0 +1,4 @@
+rank,title,url,heat,extra
+1,10Y 美债收益率,https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve,,"{""value"": ""5.21%"", ""change"": ""+15bp"", ""time"": ""12/31/2026"", ""unit"": ""%""}"
+2,2Y 美债收益率,https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve,,"{""value"": ""4.98%"", ""change"": ""+15bp"", ""time"": ""12/31/2026"", ""unit"": ""%""}"
+3,30Y 美债收益率,https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve,,"{""value"": ""5.59%"", ""change"": ""+12bp"", ""time"": ""12/31/2026"", ""unit"": ""%""}"
